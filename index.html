@@ -328,7 +328,7 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
       <div class="hint" id="daysWord">дней</div>
     </div>
     <div class="settings">
-      <label class="field"><span class="label">Дата забега (воскресенье)</span><input type="date" id="raceDate"></label>
+      <label class="field"><span class="label">Прогноз даты марафона</span><input type="date" id="raceDate" readonly></label>
       <label class="field"><span class="label">Целевое время</span><input type="text" id="goalTime" inputmode="numeric" placeholder="4:15:00" size="8"></label>
       <div class="field">
         <span class="label">Твои темпы, мин/км</span>
@@ -406,11 +406,14 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
     <div class="coach-tip" id="cTip"></div>
     <div class="coach-time" id="cTime">0:10</div>
     <div class="coach-bar"><i id="cBar"></i></div>
+    <div class="hint" id="cSoundStatus" role="status" hidden></div>
+    <div class="hint">На iPhone для звука поверх музыки проверь, что выключен бесшумный режим.</div>
     <button class="btn coach-done" id="cDone" type="button" hidden>Готово ✓</button>
     <div class="coach-ctrl">
       <button class="ghost" id="cPause" type="button">⏸ Пауза</button>
       <button class="ghost" id="cSkip" type="button">⏭ Пропустить</button>
-      <label class="field"><span class="label">Подсказки</span><select id="coachSound"><option value="music">Под музыку</option><option value="voice">Голос</option><option value="silent">Без звука</option></select></label>
+      <label class="field"><span class="label">Подсказки</span><select id="coachSound"><option value="voice">Голос</option><option value="signals">Звуковые сигналы</option><option value="silent">Без звука</option></select></label>
+      <button class="ghost" id="cSoundTest" type="button">Проверить звук</button>
       <button class="ghost" id="cMute" type="button">🔊 Звук вкл.</button>
       <button class="ghost" id="cInfo" type="button">ⓘ Техника</button>
       <button class="ghost" id="cExit" type="button" style="grid-column:1/-1">✕ Завершить</button>
@@ -524,7 +527,7 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
     // ---- Замены бега на время перерыва: гиря 16 кг, гантели 1–2 кг, груша. Без прыжков и подскоков, стопа плоско ----
     box: [
       { n: "Бой с тенью с гантелями 1–2 кг", sets: 2, reps: "2 мин", rest: 30, hold: 120, tip: "Разминка. Стопы плоско, без подскоков, руки у подбородка" },
-      { n: "Груша, ровный темп", sets: 8, reps: "3 мин", rest: 60, hold: 180, tip: "Зона 2: можешь говорить фразами. Серии по 2–4 удара, работа корпусом и тазом, ноги на месте" },
+      { n: "Груша, ровный темп", sets: 8, reps: "3 мин", rest: 60, hold: 180, mix: true, tip: "Чередуй подходы: нечётные — груша, чётные — велотренажёр сидя или быстрый бой с тенью сидя. Держи темп, при котором ещё можешь говорить фразами." },
       { n: "Махи гирей 16 кг", sets: 3, reps: "15", rest: 60, tip: "Толчок тазом, гиря до уровня груди, пятки на полу" },
       { n: "Мёртвый жук", sets: 3, reps: "10 / сторону", rest: 45, tip: "Поясница прижата к полу, медленно" }
     ],
@@ -538,21 +541,21 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
     ],
     int: [
       { n: "Бой с тенью с гантелями", sets: 2, reps: "2 мин", rest: 30, hold: 120, tip: "Разминка, постепенно ускоряйся" },
-      { n: "Груша: 30 с максимально", sets: 10, reps: "30 с", rest: 30, hold: 30, tip: "Максимум ударов, ноги на месте. В отдых — лёгкая работа руками" },
+      { n: "Груша: 30 с максимально", sets: 10, reps: "30 с", rest: 30, hold: 30, mix: true, tip: "Нечётные — груша, чётные — велотренажёр сидя или быстрый бой с тенью сидя. Если интенсивная нагрузка уже разрешена, ускорься до усилия, при котором можешь сказать несколько слов. В паузе сбрось темп." },
       { n: "Махи гирей 16 кг", sets: 6, reps: "20", rest: 40, tip: "Быстрый темп: это замена беговым интервалам" },
       { n: "Груша, заминка", sets: 2, reps: "3 мин", rest: 30, hold: 180, tip: "Совсем легко, восстанавливай дыхание" }
     ],
     lng: [
-      { n: "Груша, ровный темп · блок 1", sets: 6, reps: "3 мин", rest: 60, hold: 180, tip: "Зона 2, ровно, без подскоков" },
-      { n: "Груша, ровный темп · блок 2", sets: 6, reps: "3 мин", rest: 60, hold: 180, tip: "Тот же темп, что в первом блоке" },
+      { n: "Груша, ровный темп · блок 1", sets: 6, reps: "3 мин", rest: 60, hold: 180, mix: true, tip: "Чередуй грушу и велотренажёр сидя. Если велотренажёра нет, чередуй грушу с боем с тенью сидя. Держи разговорный темп." },
+      { n: "Груша, ровный темп · блок 2", sets: 6, reps: "3 мин", rest: 60, hold: 180, mix: true, tip: "Продолжай чередовать грушу с велотренажёром сидя или боем с тенью сидя. Держи разговорный темп." },
       { n: "Круг с гирей", sets: 4, reps: "10 махов + 5 тяг/руку + 5 жимов/руку", rest: 90, tip: "Без пауз внутри круга, пульс в аэробной зоне" },
       { n: "Бой с тенью с гантелями", sets: 2, reps: "3 мин", rest: 30, hold: 180, tip: "Заминка, легко" }
     ]
   };
   const CROSS = {
-    1: { title: "Бокс · аэробный", ex: "box", desc: "Около 45 минут. Держит аэробную базу вместо лёгкого бега." },
+    1: { title: "Смешанное кардио · аэробное", ex: "box", desc: "Около 45 минут. Держит аэробную базу вместо лёгкого бега." },
     2: { title: "Гиря · сила", ex: "kb", desc: "Задняя цепь, спина и кор. Стопа и голень почти не нагружены." },
-    4: { title: "Бокс · интервалы", ex: "int", desc: "Около 35 минут. Замена беговой интенсивности." },
+    4: { title: "Смешанное кардио · интервалы", ex: "int", desc: "Около 35 минут. Замена беговой интенсивности." },
     6: { title: "Длинная кардио-сессия", ex: "lng", desc: "70–80 минут: груша и гиря. Замена длительной." }
   };
   const setsFor = (w, n) => n <= 1 ? n : w === 18 ? 2 : w >= 16 ? Math.max(2, n - 1) : n;
@@ -585,6 +588,9 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
 
   // ---- Состояние ----
   const KEY = "marathon-plan-v1";
+  const MIN_RETURN = "2026-12-05";
+  const RECOVERY_START = "2026-11-27";
+  const RECOVERY_WEEK = "2026-11-30";
   let state = { race: "2027-03-07", goal: "4:15:00", done: {}, log: [], sets: {}, breaks: [] };
   // Перенесено из старого Gump 18.11.2026: отметки недель 1–3 и журнал; перерыв с 18 ноября
   const SEED = {
@@ -606,7 +612,6 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
   let stored = null;
   try { stored = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   state = Object.assign(state, stored || SEED);
-  if (!Array.isArray(state.breaks)) state.breaks = [];
 
   let ref = null, writing = Promise.resolve(), saveTimer = null;
   function save() {
@@ -626,7 +631,27 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
   // ---- Даты и темпы ----
   function iso(d) { return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
   function parseISO(s) { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); }
-  function dayDate(w, d) { const r = parseISO(state.race); r.setDate(r.getDate() - 6 - (WEEKS - 1 - w) * 7 + d); return r; }
+  function addDays(date, days) {
+    const next = new Date(date);
+    next.setDate(next.getDate() + days);
+    return next;
+  }
+  const daysBetween = (date, start) => Math.round((date - start) / 864e5);
+  const validDate = date => /^\d{4}-\d{2}-\d{2}$/.test(date) && iso(parseISO(date)) === date;
+  const baseDate = (w, d) => addDays(parseISO(state.race), -6 - (WEEKS - 1 - w) * 7 + d);
+  function restartDate() {
+    const date = parseISO(state.returnDate);
+    return addDays(date, 7 - (date.getDay() + 6) % 7);
+  }
+  const insertedDays = () => daysBetween(restartDate(), parseISO(RECOVERY_WEEK));
+  function dayDate(w, d) {
+    const date = baseDate(w, d);
+    if (iso(date) < RECOVERY_WEEK) return date;
+    const first = baseDate(0, 0);
+    const shift = iso(first) > RECOVERY_WEEK ? Math.max(0, daysBetween(restartDate(), first)) : insertedDays();
+    return addDays(date, shift);
+  }
+  const raceForecast = () => dayDate(WEEKS - 1, 6);
   const fmtDay = d => d.getDate() + " " + MONTHS[d.getMonth()];
   const today0 = () => { const t = new Date(); t.setHours(0,0,0,0); return t; };
   function parseTime(s) {
@@ -651,6 +676,16 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
 
   // ---- Перерыв в беге ----
   const activeBreak = () => state.breaks.find(b => !b.to);
+  const scheduledBreak = () => state.breaks.find(b => b.scheduled);
+  function normalizeRecovery() {
+    if (!Array.isArray(state.breaks)) state.breaks = [];
+    if (!validDate(state.returnDate) || state.returnDate < MIN_RETURN) state.returnDate = MIN_RETURN;
+    const b = scheduledBreak() || activeBreak();
+    const to = iso(addDays(parseISO(state.returnDate), -1));
+    if (b && b.from <= to) Object.assign(b, { scheduled: true, to });
+    else state.breaks.push({ from: RECOVERY_START, to, scheduled: true });
+  }
+  normalizeRecovery();
   function inBreak(date) { const s = iso(date); return state.breaks.some(b => s >= b.from && (!b.to || s <= b.to)); }
   function afterBreak(date) {
     const s = iso(date);
@@ -660,41 +695,68 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
     const c = CROSS[d]; if (!c) return null;
     return { type: "cross", title: c.title, desc: c.desc + ` Вместо: ${s.title}${s.km ? " " + kmStr(s.km) + " км" : ""}.`, ex: c.ex, wk: w + 1 };
   }
+  function easyReturn(s) {
+    const { km } = s;
+    return { type: "easy", title: "Возвращение к бегу", km: Math.round(km * 5) / 10, pace: "easy",
+      desc: "Половина планового объёма в лёгком темпе." };
+  }
   // Список тренировок дня с учётом перерыва: бег → замена, у силовых — без упражнений на стопу
   function effList(w, d) {
-    const brk = inBreak(dayDate(w, d));
+    const date = dayDate(w, d), brk = inBreak(date);
     return PLAN[w][d].map((s, j) => {
-      if (!brk) return { s, key: skey(w, d, j) };
+      if (!brk) return { s: isRun(s) && s.type !== "race" && afterBreak(date) ? easyReturn(s) : s, key: skey(w, d, j) };
       if (isRun(s)) { const c = crossFor(w, d, s); return c ? { s: c, key: skey(w, d, j) + "x" } : { s, key: skey(w, d, j) }; }
       return { s: Object.assign({}, s, { brk: true }), key: skey(w, d, j) };
     });
+  }
+  function recoveryList(date) {
+    const day = iso(date), d = (date.getDay() + 6) % 7, key = "r-" + day;
+    const w = Math.max(0, Math.min(WEEKS - 1, Math.floor(daysBetween(parseISO(RECOVERY_WEEK), baseDate(0, 0)) / 7)));
+    const brk = inBreak(date), list = [];
+    const cross = CROSS[d];
+    if (brk && cross) list.push({ s: { type: "cross", ...cross, wk: w + 1 }, key: key + "x" });
+    if (!brk && day === state.returnDate) list.push({ s: easyReturn({ km: TUE[w] }), key });
+    const g = STR[d] != null ? gym(w + 1, d) : null;
+    if (g) list.push({ s: { ...g, brk }, key: key + "s" });
+    return list;
   }
   const exFor = s => EX[s.ex].map((e, i) => ({ e, i })).filter(x => !(s.brk && x.e.legs));
 
   // ---- Рендер ----
   function todayIdx() {
-    const t = today0(), diff = Math.round((t - dayDate(0, 0)) / 864e5);
-    return diff < 0 || diff >= WEEKS*7 ? null : { w: Math.floor(diff/7), d: diff % 7 };
+    return calendarDay(today0());
+  }
+  function calendarDay(date) {
+    const day = iso(date), start = parseISO(RECOVERY_WEEK);
+    if (day >= RECOVERY_WEEK && date < restartDate()) {
+      const offset = daysBetween(date, start);
+      return { id: "r-" + iso(addDays(start, offset - offset % 7)), d: offset % 7 };
+    }
+    const projectedStart = day >= RECOVERY_WEEK ? dayDate(WEEKS - 1, 6) : baseDate(WEEKS - 1, 6);
+    const offset = WEEKS * 7 - 1 + daysBetween(date, projectedStart);
+    if (offset < 0 || offset >= WEEKS * 7) return null;
+    const w = Math.floor(offset / 7), d = offset % 7;
+    return iso(dayDate(w, d)) === day ? { id: String(w), w, d } : null;
   }
 
   function renderHeader() {
     const t = today0();
-    const left = Math.round((parseISO(state.race) - t) / 864e5);
+    const left = daysBetween(raceForecast(), t);
     $("daysLeft").textContent = left >= 0 ? left : "Финиш";
     const n = Math.abs(left) % 100, n1 = n % 10;
     $("daysWord").textContent = left < 0 ? "забег позади" : (n > 10 && n < 20) ? "дней" : n1 === 1 ? "день" : (n1 >= 2 && n1 <= 4) ? "дня" : "дней";
-    $("bibLabel").textContent = activeBreak() ? "Перерыв в беге · бокс и гиря вместо пробежек" : "4 пробежки + 5 силовых в неделю";
+    $("bibLabel").textContent = inBreak(t) ? "Перерыв в беге · бокс и гиря вместо пробежек" : "4 пробежки + 5 силовых в неделю";
     const p = paces();
     $("paces").innerHTML = Object.keys(PACE_NAMES).map(k =>
       `<span><i class="dot" style="background:var(${PACE_COLORS[k]})"></i>${PACE_NAMES[k]} <b>${paceStr(p[k])}</b></span>`).join("");
     let total = 0, done = 0, kmPlan = 0, kmDone = 0, gTotal = 0, gDone = 0, cTotal = 0, cDone = 0;
-    PLAN.forEach((days, w) => days.forEach((_, d) => effList(w, d).forEach(({ s, key }) => {
+    calendarWeeks().forEach(({ lists }) => lists.forEach(list => list.forEach(({ s, key }) => {
       const ok = !!state.done[key];
       if (s.type === "cross") { cTotal++; if (ok) cDone++; return; }
       if (!isRun(s)) { gTotal++; if (ok) gDone++; return; }
+      total++; kmPlan += s.km || 0;
       if (ok) { done++; kmDone += s.km || 0; }
     })));
-    PLAN.forEach(days => days.forEach(list => list.forEach(s => { if (isRun(s)) { total++; kmPlan += s.km || 0; } })));
     $("progText").textContent = `Пробежки: ${done} из ${total} · силовые: ${gDone} из ${gTotal}` + (cTotal ? ` · замены: ${cDone}` : "");
     $("kmText").textContent = `${Math.round(kmDone)} из ${Math.round(kmPlan)} км по плану`;
     $("progBar").style.width = (total ? done/total*100 : 0) + "%";
@@ -703,22 +765,35 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
   function paceLine(s, p) {
     return s.pace ? `${PACE_NAMES[s.pace]} темп: ${paceStr(p[s.pace])} /км` + (s.pace2 ? ` · марафонский ${paceStr(p[s.pace2])}` : "") : "";
   }
+  function calendarWeeks() {
+    const weeks = PLAN.map((days, w) => ({
+      id: String(w), label: w + 1, phase: PHASES[w],
+      dates: days.map((_, d) => dayDate(w, d)), lists: days.map((_, d) => effList(w, d))
+    }));
+    const start = parseISO(RECOVERY_WEEK);
+    for (let day = 0; day < insertedDays(); day += 7) {
+      const dates = DAY_NAMES.map((_, d) => addDays(start, day + d));
+      weeks.push({ id: "r-" + iso(dates[0]), label: "↻", phase: "Восстановление и возвращение к бегу",
+        dates, lists: dates.map(recoveryList) });
+    }
+    return weeks.sort((a, b) => a.dates[0] - b.dates[0]);
+  }
 
   function renderWeeks() {
     const p = paces(), today = todayIdx();
-    const openSet = new Set([...document.querySelectorAll("details.week[open]")].map(el => +el.dataset.w));
+    const openSet = new Set([...document.querySelectorAll("details.week[open]")].map(el => el.dataset.w));
     const first = !$("weeks").children.length;
-    $("weeks").innerHTML = PLAN.map((days, w) => {
-      const eff = days.map((_, d) => effList(w, d)), all = eff.flat();
+    $("weeks").innerHTML = calendarWeeks().map(({ id, label, phase, dates, lists }, index) => {
+      const all = lists.flat();
       const runs = all.filter(x => isRun(x.s));
       const km = runs.reduce((a, x) => a + (x.s.km || 0), 0);
       const doneRuns = runs.filter(x => state.done[x.key]).length;
       const hasBrk = all.some(x => x.s.type === "cross");
-      const isCur = today && today.w === w;
-      const open = first ? isCur || (!today && w === 0) : openSet.has(w);
-      const rows = eff.map((list, d) => {
-        const date = dayDate(w, d);
-        const cls = ["day", list.length ? "" : "rest", today && today.w === w && today.d === d ? "today" : ""].join(" ");
+      const isCur = today && today.id === id;
+      const open = first ? isCur || (!today && index === 0) : openSet.has(id);
+      const rows = lists.map((list, d) => {
+        const date = dates[d];
+        const cls = ["day", list.length ? "" : "rest", isCur && today.d === d ? "today" : ""].join(" ");
         const dateHtml = `<div class="d-date"><b>${DAY_NAMES[d]}</b>${fmtDay(date)}</div>`;
         if (!list.length) return `<div class="${cls}">${dateHtml}<div class="d-body">Отдых</div></div>`;
         const sess = list.map(({ s, key }) => {
@@ -732,17 +807,17 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
               ${pace ? `<div class="d-pace">${pace}</div>` : ""}
             </div>
             <div class="d-actions">
-              ${s.km ? `<button class="ghost" data-log="${key}" title="Записать в журнал">В журнал</button>` : `<button class="ghost" data-open="${iso(date)}">Открыть</button>`}
+              ${s.km ? `<button class="ghost" data-log="${key}" data-run-date="${iso(date)}" title="Записать в журнал">В журнал</button>` : `<button class="ghost" data-open="${iso(date)}">Открыть</button>`}
               <button class="check" aria-pressed="${isDone}" aria-label="Отметить выполненной: ${s.title}, ${fmtDay(date)}" data-key="${key}">✓</button>
             </div></div>`;
         }).join("");
         return `<div class="${cls}">${dateHtml}<div class="sessions">${sess}</div></div>`;
       }).join("");
-      return `<details class="week${isCur ? " current" : ""}" data-w="${w}"${open ? " open" : ""}>
+      return `<details class="week${isCur ? " current" : ""}" data-w="${id}"${open ? " open" : ""}>
         <summary>
-          <div class="wk-no">${w+1}</div>
-          <div class="wk-meta"><h3>${fmtDay(dayDate(w,0))} – ${fmtDay(dayDate(w,6))}${isCur ? '<span class="chip">Сейчас</span>' : ""}${runs.length && doneRuns === runs.length ? '<span class="chip done">Готово</span>' : ""}${hasBrk ? '<span class="chip brk">Перерыв</span>' : ""}</h3>
-            <div>${PHASES[w]}</div></div>
+          <div class="wk-no">${label}</div>
+          <div class="wk-meta"><h3>${fmtDay(dates[0])} – ${fmtDay(dates[6])}${isCur ? '<span class="chip">Сейчас</span>' : ""}${runs.length && doneRuns === runs.length ? '<span class="chip done">Готово</span>' : ""}${hasBrk ? '<span class="chip brk">Перерыв</span>' : ""}</h3>
+            <div>${phase}</div></div>
           <div class="wk-side"><b>${kmStr(Math.round(km*10)/10)} км</b><br>${doneRuns}/${runs.length} пробежек</div>
         </summary>
         <div class="days">${rows}</div>
@@ -784,7 +859,7 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
   }
 
   function renderSettings() {
-    if (document.activeElement !== $("raceDate")) $("raceDate").value = state.race;
+    $("raceDate").value = iso(raceForecast());
     if (document.activeElement !== $("goalTime")) $("goalTime").value = state.goal;
   }
 
@@ -793,13 +868,11 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
   let curToday = { list: [] };
   const WD = ["воскресенье","понедельник","вторник","среда","четверг","пятница","суббота"];
   function sessionsFor(date) {
-    const diff = Math.round((date - dayDate(0, 0)) / 864e5);
-    if (diff >= 0 && diff < WEEKS * 7) {
-      const w = Math.floor(diff / 7), d = diff % 7;
-      return { w, list: effList(w, d) };
-    }
+    const slot = calendarDay(date);
+    if (slot) return slot.w == null ? { recovery: true, list: recoveryList(date) } : { w: slot.w, list: effList(slot.w, slot.d) };
+    const day = iso(date), brk = inBreak(date);
     const d = (date.getDay() + 6) % 7, g = STR[d] != null ? gym(0, d) : null;
-    return { w: null, before: diff < 0, list: g ? [{ s: g, key: "x" + iso(date) }] : [] };
+    return { before: date < dayDate(0, 0), list: g ? [{ s: { ...g, brk }, key: "x" + day }] : [] };
   }
   function runCard(s, key, p) {
     const done = !!state.done[key], pl = paceLine(s, p);
@@ -841,8 +914,19 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
       <div class="ex-list">${exHtml}</div>
     </div>`;
   }
+  const minReturn = () => [MIN_RETURN, iso(today0())].sort().pop();
+  const canEditReturn = () => iso(today0()) <= state.returnDate && !state.done["r-" + state.returnDate];
   function brkHtml() {
+    if (canEditReturn()) {
+      return `<div class="brk">
+        <div><div class="label">Перерыв в беге</div>
+          <div class="d-desc">Восстановление до ${fmtDay(parseISO(scheduledBreak().to))} включительно. В дату возвращения запланирован лёгкий бег, основной план возобновится в понедельник.</div></div>
+        <div class="brk-row">
+          <label class="field"><span class="label">Дата возвращения к бегу</span><input type="date" data-return-date min="${minReturn()}" value="${state.returnDate}"></label>
+        </div></div>`;
+    }
     const b = activeBreak();
+    if (!b && inBreak(today0())) return "";
     if (!b) return `<div class="brk-off"><button class="ghost" data-break="start">⏸ Взять перерыв в беге</button></div>`;
     const n = Math.round((today0() - parseISO(b.from)) / 864e5) + 1;
     return `<div class="brk">
@@ -859,7 +943,8 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
     const diff = Math.round((viewDate - today0()) / 864e5);
     const rel = diff === 0 ? "сегодня, " : diff === 1 ? "завтра, " : diff === -1 ? "вчера, " : "";
     const S = curToday = sessionsFor(viewDate), p = paces();
-    const sub = S.w != null ? `Неделя ${S.w + 1} из ${WEEKS} · ${PHASES[S.w]}`
+    const sub = S.recovery ? "Восстановление и возвращение к бегу"
+      : S.w != null ? `Неделя ${S.w + 1} из ${WEEKS} · ${PHASES[S.w]}`
       : S.before ? `Беговой план стартует ${fmtDay(dayDate(0, 0))}. До этого — силовые по расписанию.` : "Беговой план завершён.";
     const cards = S.list.map(({ s, key }) => s.ex != null ? gymCard(s, key) : runCard(s, key, p)).join("")
       || `<div class="tcard"><div class="label">Без тренировок</div><h3>Отдых</h3>
@@ -952,36 +1037,98 @@ splits — темп каждого километра по порядку в ф�
   // ---- Таймер ----
   let timer = null, actx = null;
   const SOUND_KEY = "gump-coach-sound";
-  let soundMode = "music";
+  const VOICE_CUES = {"prepare":[0,12621],"start":[12621,10620],"startTraining":[23241,23982],"done":[47223,23470],"alreadyDone":[70693,45178],"rest":[115871,8591],"remaining30":[124462,27939],"remaining10":[152401,26067],"timerDone":[178468,15306],"pause":[193774,8768],"resume":[202542,14386],"skip":[216928,14295],"repsDone":[231223,46383],"test":[277606,41330],"name:Подтягивания широким хватом":[318936,32619],"name:Подтягивания обратным хватом":[351555,33460],"name:Австралийские подтягивания":[385015,32032],"name:Подъём прямых ног выше 90°":[417047,45585],"name:Отжимания с ногами на возвышении":[462632,38252],"name:Темповые отжимания (3-1-1)":[500884,43037],"name:Отжимания с хлопком":[543921,24868],"name:Toes to bar":[568789,23106],"name:Болгарские выпады":[591895,22136],"name:Подъёмы на носки":[614031,19511],"name:Планка на локтях":[633542,19866],"name:Подтягивания нейтральным хватом":[653408,34595],"name:Подтягивания узким хватом":[688003,30486],"name:L-sit в висе":[718489,18119],"name:Косые подъёмы коленей":[736608,24584],"name:Archer push-up":[761192,23731],"name:Классические отжимания":[784923,27224],"name:Отжимания на кулаках с паузой":[812147,35003],"name:Windshield wiper":[847150,12990],"name:Боковая планка":[860140,20308],"name:Задняя поверхность бедра":[880448,28022],"name:Общая гибкость":[908470,18621],"name:Бой с тенью с гантелями 1–2 кг":[927091,39693],"name:Груша, ровный темп":[966784,27977],"name:Махи гирей 16 кг":[994761,36546],"name:Мёртвый жук":[1031307,15802],"name:Становая тяга с гирей 16 кг":[1047109,47993],"name:Махи гирей двумя руками":[1095102,27491],"name:Тяга гири в наклоне с опорой":[1122593,31332],"name:Жим гири одной рукой":[1153925,23175],"name:Ягодичный мост на одной ноге":[1177100,33198],"name:Турецкий подъём":[1210298,17934],"name:Бой с тенью с гантелями":[1228232,25258],"name:Груша: 30 с максимально":[1253490,37246],"name:Груша, заминка":[1290736,24227],"name:Груша, ровный темп · блок 1":[1314963,48176],"name:Груша, ровный темп · блок 2":[1363139,47062],"name:Круг с гирей":[1410201,14025],"reps:6–10":[1424226,20683],"reps:6–8":[1444909,19046],"reps:10–12":[1463955,23699],"reps:8–10":[1487654,21519],"reps:8–12":[1509173,24351],"reps:8–10 / ногу":[1533524,36300],"reps:15":[1569824,12518],"reps:8 / сторону":[1582342,28140],"reps:5–6 / руку":[1610482,32293],"reps:12–15":[1642775,27287],"reps:4–5 / сторону":[1670062,37508],"reps:10 / сторону":[1707570,28177],"reps:12":[1735747,14028],"reps:10 / руку":[1749775,24855],"reps:6–8 / руку":[1774630,34315],"reps:12 / ногу":[1808945,28717],"reps:2 / сторону":[1837662,25397],"reps:20":[1863059,11512],"reps:10 махов + 5 тяг/руку + 5 жимов/руку":[1874571,77998],"time:180":[1952569,12925],"time:150":[1965494,30794],"time:90":[1996288,31647],"time:60":[2027935,15628],"time:75":[2043563,34098],"time:45":[2077661,21568],"time:15":[2099229,20854],"time:120":[2120083,14569],"time:30":[2134652,18237],"time:10":[2152889,18156],"time:1200":[2171045,17477],"time:900":[2188522,18027],"time:40":[2206549,17736],"set:1:4":[2224285,24306],"set:2:4":[2248591,23811],"set:3:4":[2272402,23184],"set:4:4":[2295586,26555],"set:1:3":[2322141,21578],"set:2:3":[2343719,20906],"set:3:3":[2364625,20437],"set:1:2":[2385062,21318],"set:2:2":[2406380,20683],"set:1:8":[2427063,23816],"set:2:8":[2450879,23080],"set:3:8":[2473959,22715],"set:4:8":[2496674,25937],"set:5:8":[2522611,23983],"set:6:8":[2546594,25674],"set:7:8":[2572268,23490],"set:8:8":[2595758,25630],"set:1:7":[2621388,21741],"set:2:7":[2643129,21119],"set:3:7":[2664248,20638],"set:4:7":[2684886,23926],"set:5:7":[2708812,21803],"set:6:7":[2730615,23588],"set:7:7":[2754203,21314],"set:1:5":[2775517,22476],"set:2:5":[2797993,21845],"set:3:5":[2819838,21407],"set:4:5":[2841245,24626],"set:5:5":[2865871,22588],"set:1:10":[2888459,25191],"set:2:10":[2913650,24435],"set:3:10":[2938085,24094],"set:4:10":[2962179,27314],"set:5:10":[2989493,25246],"set:6:10":[3014739,27053],"set:7:10":[3041792,24853],"set:8:10":[3066645,26945],"set:9:10":[3093590,26522],"set:10:10":[3120112,27360],"set:1:9":[3147472,24234],"set:2:9":[3171706,23704],"set:3:9":[3195410,23152],"set:4:9":[3218562,26397],"set:5:9":[3244959,24401],"set:6:9":[3269360,26256],"set:7:9":[3295616,23969],"set:8:9":[3319585,26169],"set:9:9":[3345754,25823],"set:1:6":[3371577,23624],"set:2:6":[3395201,23023],"set:3:6":[3418224,22579],"set:4:6":[3440803,25778],"set:5:6":[3466581,23772],"set:6:6":[3490353,25520]};
+  const VOICE_RATE = 16000;
+  const cueNodes = new Set(), voiceNodes = new Set();
+  let soundMode = "voice", voiceReady = null, voiceFailed = false, cueTicket = 0;
   try {
     const saved = localStorage.getItem(SOUND_KEY);
-    if (["music", "voice", "silent"].includes(saved)) soundMode = saved;
+    if (saved === "music") soundMode = "signals";
+    else if (["voice", "signals", "silent"].includes(saved)) soundMode = saved;
   } catch (e) {}
   function allowAudio() {
     if (soundMode === "silent") return false;
-    const type = soundMode === "music" ? "ambient" : "auto";
     try {
       if (navigator.audioSession) {
-        navigator.audioSession.type = type;
-        if (navigator.audioSession.type === type) return true;
+        if (navigator.audioSession.type !== "ambient") navigator.audioSession.type = "ambient";
+        return navigator.audioSession.type === "ambient";
       }
     } catch (e) {}
-    return soundMode === "voice";
+    return false;
+  }
+  function soundStatus(message) {
+    const status = $("cSoundStatus");
+    status.textContent = message;
+    status.hidden = !message;
+  }
+  function loadVoice() {
+    if (!voiceReady) {
+      voiceReady = fetch("gump-voice.wav").then(response => {
+        if (!response.ok) throw new Error("Voice audio unavailable");
+        return response.arrayBuffer();
+      }).then(bytes => actx.decodeAudioData(bytes)).catch(() => {
+        voiceReady = null;
+        voiceFailed = true;
+        if (soundMode === "voice") soundStatus("Голос недоступен. Прозвучат сигналы.");
+        return null;
+      });
+    }
+    return voiceReady;
   }
   function ensureAudio() {
-    if (!allowAudio()) return;
-    try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch (e) {}
+    if (!allowAudio()) {
+      if (soundMode !== "silent") soundStatus("Смешивание звука недоступно. Подсказки остаются на экране.");
+      return;
+    }
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state !== "running") actx.resume().catch(() => soundStatus("Не удалось включить звук."));
+      if (soundMode === "voice" && !voiceFailed) loadVoice();
+    } catch (e) { soundStatus("Не удалось включить звук."); }
+  }
+  function trackCue(node, isVoice = false) {
+    cueNodes.add(node);
+    if (isVoice) voiceNodes.add(node);
+    node.onended = () => { cueNodes.delete(node); voiceNodes.delete(node); };
+  }
+  function stopCues(nodes = cueNodes) {
+    cueTicket++;
+    for (const node of nodes) {
+      try { node.stop(); } catch (e) {}
+      cueNodes.delete(node);
+      voiceNodes.delete(node);
+    }
+  }
+  function playTone(frequency, duration, level = 0.4, delay = 0) {
+    if (actx?.state !== "running" || !allowAudio()) return false;
+    try {
+      const oscillator = actx.createOscillator(), gain = actx.createGain(), at = actx.currentTime + delay;
+      oscillator.type = "triangle";
+      oscillator.frequency.value = frequency;
+      gain.gain.setValueAtTime(0.0001, at);
+      const peak = Math.min(0.82, level * 1.65);
+      gain.gain.exponentialRampToValueAtTime(peak, at + 0.02);
+      gain.gain.setValueAtTime(peak * 0.8, at + duration * 0.55);
+      gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+      oscillator.connect(gain);
+      gain.connect(actx.destination);
+      oscillator.start(at);
+      oscillator.stop(at + duration + 0.03);
+      trackCue(oscillator);
+      return true;
+    } catch (e) { return false; }
+  }
+  function vibrate(pattern) {
+    try { navigator.vibrate?.(pattern); } catch (e) {}
   }
   function beep() {
-    if (!actx || !allowAudio()) return;
-    try {
-      [0, 0.28, 0.56].forEach(t => {
-        const o = actx.createOscillator(), g = actx.createGain(), at = actx.currentTime + t;
-        o.frequency.value = 880; g.gain.setValueAtTime(0.0001, at);
-        g.gain.exponentialRampToValueAtTime(0.35, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.2);
-        o.connect(g); g.connect(actx.destination); o.start(at); o.stop(at + 0.22);
-      });
-    } catch (e) {}
+    if (soundMode === "silent") return;
+    if (soundMode === "voice" && !voiceFailed && actx && allowAudio()) say(["timerDone"]);
+    else if (playTone(880, 0.2, 0.35)) {
+      playTone(880, 0.2, 0.35, 0.28);
+      playTone(880, 0.2, 0.35, 0.56);
+    }
+    vibrate([200, 100, 200]);
   }
   function startTimer(sec, label) {
     timer = { end: Date.now() + sec * 1000, total: sec * 1000, label, hold: label === "Удержание" };
@@ -991,7 +1138,7 @@ splits — темп каждого километра по порядку в ф�
     if (!timer) return;
     const left = timer.end - Date.now();
     if (left <= 0) {
-      beep(); try { navigator.vibrate && navigator.vibrate([200, 100, 200]); } catch (e) {}
+      beep();
       $("tTime").textContent = "0:00"; $("tProg").style.width = "100%";
       $("tLabel").textContent = timer.hold ? "Готово!" : "Время! Следующий подход";
       timer = null;
@@ -1150,48 +1297,46 @@ splits — темп каждого километра по порядку в ф�
   }
   $("sheet").addEventListener("click", e => { if (e.target.id === "sheet" || e.target.closest("[data-close]")) $("sheet").hidden = true; });
 
-  // ======== Вести голосом ========
-  let coach = null, wakeLock = null, ruVoice = null;
-  const canSpeak = "speechSynthesis" in window;
-  function pickVoice() {
-    try {
-      const vs = speechSynthesis.getVoices().filter(v => /^ru/i.test(v.lang));
-      ruVoice = vs.find(v => /Milena|Милена/i.test(v.name)) || vs.find(v => v.localService) || vs[0] || null;
-    } catch (e) {}
-  }
-  if (canSpeak) { pickVoice(); try { speechSynthesis.addEventListener("voiceschanged", pickVoice); } catch (e) {} }
-  function say(t, now) {
-    if (soundMode !== "voice" || !coach || coach.muted || !canSpeak) return;
-    try {
-      if (now) speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(t); u.lang = "ru-RU"; if (ruVoice) u.voice = ruVoice; u.rate = 1.03;
-      speechSynthesis.speak(u);
-    } catch (e) {}
-  }
-  function tone(f, d, v) {
-    if (!coach || coach.muted || soundMode === "silent") return;
-    if (!actx || !allowAudio()) {
-      if (d >= 0.25) { try { navigator.vibrate?.(150); } catch (e) {} }
-      return;
+  // ======== Ведущий ========
+  let coach = null, wakeLock = null;
+  async function say(keys, replace = true) {
+    if (soundMode !== "voice" || coach?.muted || !actx || !allowAudio()) return;
+    if (!replace && voiceNodes.size) return;
+    stopCues(voiceNodes);
+    const ticket = cueTicket;
+    const buffer = await (voiceFailed ? null : loadVoice());
+    if (ticket !== cueTicket || soundMode !== "voice" || coach?.muted || !allowAudio()) return;
+    if (!buffer) { playTone(660, 0.3); return; }
+    let at = actx.currentTime;
+    for (const key of keys) {
+      const cue = VOICE_CUES[key];
+      if (!cue) continue;
+      const [sample, count] = cue, duration = count / VOICE_RATE;
+      const node = actx.createBufferSource();
+      node.buffer = buffer;
+      node.connect(actx.destination);
+      node.start(at, sample / VOICE_RATE, duration);
+      trackCue(node, true);
+      at += duration + 0.12;
     }
-    try {
-      const o = actx.createOscillator(), g = actx.createGain(), at = actx.currentTime;
-      o.frequency.value = f; g.gain.setValueAtTime(0.0001, at);
-      g.gain.exponentialRampToValueAtTime(v || 0.4, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + d);
-      o.connect(g); g.connect(actx.destination); o.start(at); o.stop(at + d + 0.03);
-    } catch (e) {}
+  }
+  function tone(f, d, v, delay) {
+    if (!coach || coach.muted || soundMode === "silent") return;
+    const played = playTone(f, d, v, delay);
+    if (!played && d >= 0.25) vibrate(150);
+    return played;
   }
   async function lockScreen() { try { if ("wakeLock" in navigator && document.visibilityState === "visible") wakeLock = await navigator.wakeLock.request("screen"); } catch (e) {} }
   function unlockScreen() { try { wakeLock && wakeLock.release(); } catch (e) {} wakeLock = null; }
   document.addEventListener("visibilitychange", () => { if (coach && document.visibilityState === "visible") lockScreen(); });
-  const plural = (n, a, b, c) => { const m = n % 100, m1 = n % 10; return m > 10 && m < 20 ? c : m1 === 1 ? a : m1 >= 2 && m1 <= 4 ? b : c; };
-  const durWords = sec => { const m = Math.floor(sec / 60), s = sec % 60; return [m ? m + " " + plural(m, "минута", "минуты", "минут") : "", s ? s + " " + plural(s, "секунда", "секунды", "секунд") : ""].filter(Boolean).join(" "); };
-  const repWords = r => String(r).replace(/(\d+)–(\d+)/g, "от $1 до $2").replace(/\s*\/\s*ногу/g, " на каждую ногу").replace(/\s*\/\s*руку/g, " на каждую руку")
-    .replace(/\s*\/\s*сторону/g, " на каждую сторону").replace(/\bсек\b/g, "секунд").replace(/\bмин\b/g, "минуты").replace(/(\d) с\b/g, "$1 секунд");
   const isTimed = e => !!e.hold;
   function stepIntro(st, withName) {
     const e = st.e;
-    return (withName ? e.n + ". " : "") + (st.n > 1 ? `Подход ${st.k + 1} из ${st.n}. ` : "") + (isTimed(e) ? durWords(e.hold) : repWords(e.reps)) + ".";
+    return [
+      withName && !e.mix ? "name:" + e.n : null,
+      st.n > 1 ? `set:${st.k + 1}:${st.n}` : null,
+      isTimed(e) ? "time:" + e.hold : "reps:" + e.reps
+    ];
   }
   function setDone(c, i, k) {
     const id = c.key + ":" + i, st = Object.assign({ d: [], r: "" }, state.sets[id]);
@@ -1209,16 +1354,16 @@ splits — темп каждого километра по порядку в ф�
       const n = setsFor(item.s.wk, e.sets), d = (state.sets[key + ":" + i] || {}).d || [];
       for (let k = 0; k < n; k++) if (!d[k]) steps.push({ e, i, k, n });
     });
-    ensureAudio(); timer = null; $("timerbar").hidden = true;
+    stopCues(); soundStatus(""); ensureAudio(); timer = null; $("timerbar").hidden = true;
     coach = { key, s: item.s, steps, idx: 0, muted: false, paused: false, phase: steps.length ? "ready" : "done", end: Date.now() + 10000, total: 10000, left: 0, lastSec: null, flags: {}, workStart: 0 };
     $("coach").hidden = false; document.body.style.overflow = "hidden";
     lockScreen();
-    if (!steps.length) say("Все подходы этой тренировки уже отмечены.", true);
-    else say(`Начинаем. ${stepIntro(steps[0], true)} Приготовься.`, true);
+    if (!steps.length) say(["alreadyDone"]);
+    else say(["startTraining", ...stepIntro(steps[0], true), "prepare"]);
     renderCoach();
   }
   function stopCoach() {
-    coach = null; try { canSpeak && speechSynthesis.cancel(); } catch (e) {}
+    coach = null; stopCues();
     unlockScreen(); $("coach").hidden = true; document.body.style.overflow = "";
     renderHeader(); renderWeeks(); renderToday();
   }
@@ -1228,18 +1373,24 @@ splits — темп каждого километра по порядку в ф�
   }
   function startWork() {
     const c = coach, st = c.steps[c.idx];
-    tone(990, 0.45, 0.5);
-    if (isTimed(st.e)) { setPhase("work", st.e.hold); say("Начали!", true); }
-    else { setPhase("reps"); say(`Начали! ${repWords(st.e.reps)}. Нажми «Готово», когда закончишь.`, true); }
+    if (soundMode === "signals") tone(990, 0.45, 0.5);
+    if (isTimed(st.e)) { setPhase("work", st.e.hold); say(["start"]); }
+    else { setPhase("reps"); say(["start", "reps:" + st.e.reps, "repsDone"]); }
   }
   function finishSet(mark) {
     const c = coach, st = c.steps[c.idx];
     if (mark) setDone(c, st.i, st.k);
     const next = c.steps[c.idx + 1];
-    if (!next) { c.phase = "done"; tone(880, 0.3); setTimeout(() => tone(1175, 0.5), 320); say("Тренировка завершена. Отличная работа!", true); renderCoach(); return; }
+    if (!next) {
+      c.phase = "done";
+      if (soundMode === "signals") { tone(880, 0.3); tone(1175, 0.5, 0.4, 0.32); }
+      say(["done"]);
+      renderCoach();
+      return;
+    }
     const rest = Math.max(10, st.e.rest || 0);
     setPhase("rest", rest);
-    say(`${mark ? "Есть. " : ""}Отдых ${durWords(rest)}.`, true);
+    say(["rest", "time:" + rest]);
     renderCoach();
   }
   function advanceAfterRest() { coach.idx++; startWork(); renderCoach(); }
@@ -1253,14 +1404,14 @@ splits — темп каждого километра по порядку в ф�
       const st = c.steps[c.idx], next = c.steps[c.idx + 1];
       if (c.phase === "rest" && sec <= 10 && !c.flags.ready && next) {
         c.flags.ready = true;
-        say(`Приготовься. ${stepIntro(next, next.i !== st.i)}`, true);
+        say(["prepare", ...stepIntro(next, next.i !== st.i)]);
       }
-      if (c.phase === "work" && st.e.hold >= 60 && sec === 30 && !c.flags.h30) { c.flags.h30 = true; say("Осталось 30 секунд."); }
-      if (c.phase === "work" && st.e.hold >= 25 && sec === 10 && !c.flags.h10) { c.flags.h10 = true; say("10 секунд."); }
-      if (sec >= 1 && sec <= 3) tone(c.phase === "work" ? 520 : 660, 0.16);
+      if (c.phase === "work" && st.e.hold >= 60 && sec === 30 && !c.flags.h30) { c.flags.h30 = true; say(["remaining30"], false); }
+      if (c.phase === "work" && st.e.hold >= 25 && sec === 10 && !c.flags.h10) { c.flags.h10 = true; say(["remaining10"], false); }
+      if (sec >= 1 && sec <= 3 && (soundMode === "signals" || !voiceNodes.size)) tone(c.phase === "work" ? 520 : 660, 0.16);
       if (sec === 0) {
         if (c.phase === "ready") { startWork(); renderCoach(); return; }
-        else if (c.phase === "work") { tone(990, 0.6, 0.5); finishSet(true); return; }
+        else if (c.phase === "work") { if (soundMode === "signals") tone(990, 0.6, 0.5); finishSet(true); return; }
         else if (c.phase === "rest") { advanceAfterRest(); return; }
       }
     }
@@ -1281,7 +1432,7 @@ splits — темп каждого километра по порядку в ф�
     const showSt = c.phase === "rest" ? next : st;
     $("coach").dataset.phase = c.phase;
     $("cPhase").textContent = (c.paused ? "Пауза · " : "") + PH[c.phase];
-    $("cName").textContent = done ? "Тренировка завершена" : showSt.e.n;
+    $("cName").textContent = done ? "Тренировка завершена" : (showSt.e.mix ? (showSt.k % 2 ? "Велотренажёр или бой с тенью сидя" : "Груша") : showSt.e.n);
     $("cSet").textContent = done ? `${c.s.title}: все подходы отмечены` : (c.phase === "rest" ? "Дальше: " : "") + (showSt.n > 1 ? `подход ${showSt.k + 1} из ${showSt.n} · ` : "") + (isTimed(showSt.e) ? fmtHold(showSt.e.hold) : showSt.e.reps);
     $("cTip").textContent = done ? "" : showSt.e.tip;
     $("cCount").textContent = done ? "" : `Шаг ${Math.min(c.idx + 1, c.steps.length)} из ${c.steps.length}`;
@@ -1294,27 +1445,40 @@ splits — темп каждого километра по порядку в ф�
   }
   $("coachSound").value = soundMode;
   $("coachSound").addEventListener("change", e => {
-    if (soundMode === "voice") { try { speechSynthesis.cancel(); } catch (err) {} }
+    stopCues();
     soundMode = e.target.value;
     try { localStorage.setItem(SOUND_KEY, soundMode); } catch (err) {}
+    voiceFailed = false;
+    soundStatus("");
     ensureAudio();
-    if (soundMode === "voice") say("Голос включён.", true);
-    else if (soundMode === "music") tone(660, 0.3);
   });
-  $("coach").addEventListener("click", e => {
+  $("coach").addEventListener("click", async e => {
     const c = coach; if (!c) return;
     const b = e.target.closest("button"); if (!b) return;
-    ensureAudio();
     if (b.id === "cExit") { stopCoach(); return; }
-    if (b.id === "cMute") { c.muted = !c.muted; if (c.muted) { try { speechSynthesis.cancel(); } catch (x) {} } else say("Звук включён.", true); renderCoach(); return; }
+    if (b.id === "cSoundTest") {
+      if (soundMode === "silent" || c.muted) { soundStatus("Звук выключен."); return; }
+      voiceFailed = false;
+      soundStatus("");
+      ensureAudio();
+      if (actx && allowAudio() && actx.state !== "running") {
+        try { await actx.resume(); } catch (err) { return; }
+      }
+      if (coach !== c) return;
+      if (soundMode === "voice") say(["test"]);
+      else if (tone(860, 0.24, 0.5)) tone(1220, 0.3, 0.55, 0.30);
+      return;
+    }
+    if (b.id === "cMute") { c.muted = !c.muted; if (c.muted) stopCues(); else { soundStatus(""); ensureAudio(); } renderCoach(); return; }
     if (b.id === "cInfo") { const st = c.phase === "rest" && c.steps[c.idx + 1] ? c.steps[c.idx + 1] : c.steps[c.idx]; openInfo(st.e); return; }
     if (c.phase === "done") return;
+    if (!c.muted) ensureAudio();
     if (b.id === "cPause") {
-      if (!c.paused) { c.paused = true; c.left = c.phase === "reps" ? Date.now() - c.workStart : Math.max(0, c.end - Date.now()); try { speechSynthesis.cancel(); } catch (x) {} say("Пауза."); }
-      else { c.paused = false; if (c.phase === "reps") c.workStart = Date.now() - c.left; else c.end = Date.now() + c.left; c.lastSec = null; say("Продолжаем.", true); lockScreen(); }
+      if (!c.paused) { c.paused = true; c.left = c.phase === "reps" ? Date.now() - c.workStart : Math.max(0, c.end - Date.now()); stopCues(); say(["pause"]); }
+      else { c.paused = false; if (c.phase === "reps") c.workStart = Date.now() - c.left; else c.end = Date.now() + c.left; c.lastSec = null; say(["resume"]); lockScreen(); }
       renderCoach(); return;
     }
-    if (b.id === "cDone") { if (c.phase === "reps") { tone(880, 0.25); finishSet(true); } return; }
+    if (b.id === "cDone") { if (c.phase === "reps") { if (soundMode === "signals") tone(880, 0.25); finishSet(true); } return; }
     if (b.id === "cSkip") {
       c.paused = false;
       if (c.phase === "ready") { startWork(); renderCoach(); }
@@ -1322,7 +1486,7 @@ splits — темп каждого километра по порядку в ф�
       else {
         const next = c.steps[c.idx + 1];
         if (!next) { finishSet(false); return; }
-        c.idx++; setPhase("ready", 10); say(`Пропускаем. ${stepIntro(next, next.i !== c.steps[c.idx - 1].i)} Приготовься.`, true); renderCoach();
+        c.idx++; setPhase("ready", 10); say(["skip", ...stepIntro(next, next.i !== c.steps[c.idx - 1].i), "prepare"]); renderCoach();
       }
     }
   });
@@ -1331,6 +1495,13 @@ splits — темп каждого километра по порядку в ф�
 
   // ---- События ----
   $("view-today").addEventListener("change", e => {
+    const ret = e.target.closest("[data-return-date]");
+    if (ret) {
+      if (!canEditReturn() || !validDate(ret.value) || ret.value < minReturn()) { ret.value = state.returnDate; return; }
+      state.returnDate = ret.value;
+      normalizeRecovery(); ret.blur(); save(); render();
+      return;
+    }
     const bf = e.target.closest("[data-brkfrom]");
     if (bf) {
       const b = activeBreak();
@@ -1358,7 +1529,7 @@ splits — темп каждого километра по порядку в ф�
     const bk = e.target.closest("[data-break]");
     if (bk) {
       const t = today0();
-      if (bk.dataset.break === "start") { if (!activeBreak()) state.breaks.push({ from: iso(t) }); }
+      if (bk.dataset.break === "start") { if (!activeBreak() && !inBreak(t)) state.breaks.push({ from: iso(t) }); }
       else {
         const y = new Date(t); y.setDate(t.getDate() - 1);
         state.breaks = state.breaks.map(b => b.to ? b : Object.assign({}, b, { to: iso(y) })).filter(b => b.to >= b.from);
@@ -1389,18 +1560,15 @@ splits — темп каждого километра по порядку в ф�
     if (ld) { $("logDate").value = ld.dataset.logdate; $("logKm").value = ""; $("logNote").value = ""; showView("log"); $("logKm").focus(); return; }
     const l = e.target.closest("[data-log]");
     if (l) {
-      const m = l.dataset.log.match(/w(\d+)d(\d+)(?:s(\d+))?/), w = +m[1], d = +m[2], s = PLAN[w][d][+(m[3] || 0)];
-      $("logDate").value = iso(dayDate(w, d));
+      const date = l.dataset.runDate ? parseISO(l.dataset.runDate) : viewDate;
+      const item = sessionsFor(date).list.find(({ key }) => key === l.dataset.log);
+      if (!item) return;
+      const { s } = item;
+      $("logDate").value = iso(date);
       $("logKm").value = s.km;
       $("logNote").value = s.title;
       showView("log"); $("logTime").focus();
     }
-  });
-  $("raceDate").addEventListener("change", e => {
-    if (!e.target.value) return;
-    const d = parseISO(e.target.value);
-    if (d.getDay() !== 0) d.setDate(d.getDate() + (7 - d.getDay()));
-    state.race = iso(d); e.target.value = state.race; save(); render();
   });
   $("goalTime").addEventListener("change", e => {
     const s = parseTime(e.target.value);
@@ -1417,7 +1585,7 @@ splits — темп каждого километра по порядку в ф�
     pendingExtra = null;
     const S = date ? sessionsFor(parseISO(date)) : { list: [] };
     let marked = "";
-    if (S.w != null) S.list.forEach(x => { if (isRun(x.s)) { state.done[x.key] = true; marked = x.s.title; } });
+    S.list.forEach(x => { if (isRun(x.s)) { state.done[x.key] = true; marked = x.s.title; } });
     $("logKm").value = ""; $("logTime").value = ""; $("logNote").value = ""; $("shotStatus").textContent = "";
     $("logHint").textContent = marked ? `Пробежка добавлена, в плане отмечено: ${marked}` : "Пробежка добавлена";
     save(); renderLog(); renderHeader(); renderWeeks(); renderToday();
@@ -1465,7 +1633,7 @@ splits — темп каждого километра по порядку в ф�
       const d = JSON.parse(await f.text());
       if (!d || typeof d !== "object" || !Array.isArray(d.log) || typeof d.done !== "object") throw new Error();
       state = Object.assign({ race: "2027-03-07", goal: "4:15:00", done: {}, log: [], sets: {}, breaks: [] }, d);
-      if (!Array.isArray(state.breaks)) state.breaks = [];
+      normalizeRecovery();
       save(); render();
       st.textContent = `Восстановлено: ${state.log.length} пробежек в журнале.`;
     } catch (err) { st.textContent = "Это не похоже на копию Gump. Нужен файл gump-….json."; }
