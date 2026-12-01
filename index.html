@@ -545,6 +545,10 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
       { n: "Махи гирей 16 кг", sets: 6, reps: "20", rest: 40, tip: "Отдельный силовой блок с 16 кг. Сохраняй технику и заканчивай подход, если она ухудшается." },
       { n: "Груша, заминка", label: "Бой с тенью · заминка", sets: 2, reps: "3 мин", rest: 30, hold: 180, tip: "Совсем легко, восстанавливай дыхание" }
     ],
+    lower: [
+      { n: "Становая тяга с гирей 16 кг", sets: 3, reps: "8–10", rest: 90, tip: "Две руки на гире. Контролируй опускание и держи опору на всю стопу." },
+      { n: "Присед", sets: 3, reps: "8–10", rest: 90, tip: "Начни с веса тела. Если нагрузка разрешена и симптомы не усиливаются, возьми две гири по 2,5 кг." }
+    ],
     lng: [
       { n: "Груша, ровный темп · блок 1", sets: 6, reps: "4 мин", rest: 30, hold: 240, mix: true, tip: "Чередуй серии прямых и защиту с ответной серией без веса. Если груша мягкая, прямые можно делать на ней. Держи разговорный темп." },
       { n: "Груша, ровный темп · блок 2", sets: 6, reps: "4 мин", rest: 30, hold: 240, mix: true, tip: "Продолжай чередовать серии прямых и защиту с ответной серией. Держи разговорный темп." },
@@ -691,9 +695,58 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
     const s = iso(date);
     return state.breaks.some(b => b.to && s > b.to && (date - parseISO(b.to)) / 864e5 <= 7);
   }
-  function crossFor(w, d, s) {
-    const c = CROSS[d]; if (!c) return null;
-    return { type: "cross", title: c.title, desc: c.desc + ` Вместо: ${s.title}${s.km ? " " + kmStr(s.km) + " км" : ""}.`, ex: c.ex, wk: w + 1 };
+  function crossFor(w, d, s, date, key) {
+    const previous = CROSS[d];
+    if (!previous || s.type === "race") return null;
+    const base = { type: "cross", wk: w + 1 };
+    const replaced = `Вместо: ${s.title}, ${kmStr(s.km)} км.`;
+    const saved = state.cardioRounds?.[key];
+    const hasSaved = Number.isInteger(saved) && saved >= 4 && saved <= 14;
+    const started = state.done[key] || Object.keys(state.sets).some(id => id.startsWith(key + ":"));
+    if (iso(date) < "2026-12-01" || (started && !hasSaved)) return { ...base, ...previous, desc: previous.desc + " " + replaced };
+
+    const clamp = (n, low, high) => Math.min(high, Math.max(low, n));
+    let title, ex, rounds, hold = 240, rest = 30, tip;
+    if (s.type === "quality" && d !== 2) {
+      ex = "int";
+      const tempo = s.pace === "tempo" && s.title !== "Фартлек";
+      title = tempo ? "Кардио · темповые раунды" : "Кардио · короткие интервалы";
+      const plannedRepeats = Number(s.desc.match(/(\d+) ×/)?.[1]);
+      hold = tempo ? 240 : 60;
+      rest = tempo ? 45 : 60;
+      rounds = tempo ? clamp(Math.round(s.km / 2), 4, 6)
+        : clamp(plannedRepeats || Math.round(s.km / 2), 4, 8);
+      tip = tempo ? "Держи ровное контролируемое усилие, без рывков."
+        : "Быстрая серия без подскоков. Сбрасывай темп между отрезками.";
+      tip += " Усиливай работу только если интенсивная нагрузка уже разрешена.";
+    } else {
+      const [fast, slow] = paces()[s.pace || "easy"];
+      const minutes = s.km * (fast + slow) / 120;
+      const long = s.type === "long" || d === 2;
+      ex = long ? "lng" : "box";
+      title = d === 2 ? "Кардио · средняя длительность"
+        : long ? "Кардио · длительный блок" : "Кардио · аэробные раунды";
+      rounds = long ? clamp(2 * Math.round(minutes / 18), d === 2 ? 8 : 10, d === 2 ? 12 : 14)
+        : clamp(Math.round(minutes / 8), 6, 9);
+      tip = "Держи разговорный темп. Если не удаётся говорить фразами, сбрось темп. Без подскоков.";
+    }
+    const indices = ex === "lng" ? [0, 1] : [1];
+    if (hasSaved && saved % indices.length === 0) rounds = saved;
+    const exercises = EX[ex].map((e, i) => indices.includes(i) ? {
+      ...e, sets: rounds / indices.length, reps: fmtHold(hold), hold, rest, tip: tip + " " + e.tip
+    } : e);
+    const workSets = indices.length * setsFor(w + 1, rounds / indices.length);
+    const desc = `${replaced} Кардио: ${workSets} × ${fmtHold(hold)}, паузы ${rest} с.`;
+    return { ...base, title, desc, ex, exercises, rounds };
+  }
+  function rememberCardio(key, session) {
+    if (!session.rounds) return;
+    if (!state.cardioRounds || typeof state.cardioRounds !== "object") state.cardioRounds = {};
+    state.cardioRounds[key] = session.rounds;
+  }
+  function lowerStrength(w) {
+    return { type: "gym", title: "Ноги · силовая", ex: "lower", wk: w + 1,
+      desc: "Отдельный блок для ног. Работай с запасом повторений. Вес добавляй только при разрешённой нагрузке и если стопа или голень не реагируют усилением симптомов." };
   }
   function easyReturn(s) {
     const { km } = s;
@@ -703,25 +756,32 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
   // Список тренировок дня с учётом перерыва: бег → замена, у силовых — без упражнений на стопу
   function effList(w, d) {
     const date = dayDate(w, d), brk = inBreak(date);
-    return PLAN[w][d].map((s, j) => {
+    const list = PLAN[w][d].map((s, j) => {
       if (!brk) return { s: isRun(s) && s.type !== "race" && afterBreak(date) ? easyReturn(s) : s, key: skey(w, d, j) };
-      if (isRun(s)) { const c = crossFor(w, d, s); return c ? { s: c, key: skey(w, d, j) + "x" } : { s, key: skey(w, d, j) }; }
+      if (isRun(s)) {
+        const key = skey(w, d, j) + "x", c = crossFor(w, d, s, date, key);
+        return c ? { s: c, key } : { s, key: skey(w, d, j) };
+      }
       return { s: Object.assign({}, s, { brk: true }), key: skey(w, d, j) };
     });
+    if (brk && d === 3 && iso(date) >= "2026-12-01") list.push({ s: lowerStrength(w), key: skey(w, d, list.length) });
+    return list;
   }
   function recoveryList(date) {
     const day = iso(date), d = (date.getDay() + 6) % 7, key = "r-" + day;
     const w = Math.max(0, Math.min(WEEKS - 1, Math.floor(daysBetween(parseISO(RECOVERY_WEEK), baseDate(0, 0)) / 7)));
     const brk = inBreak(date), list = [];
-    const cross = CROSS[d];
-    if (brk && cross) list.push({ s: { type: "cross", ...cross, wk: w + 1 }, key: key + "x" });
+    const run = PLAN[w][d].find(isRun);
+    const cross = brk && run && crossFor(w, d, run, date, key + "x");
+    if (cross) list.push({ s: cross, key: key + "x" });
     if (!brk && day === state.returnDate) list.push({ s: easyReturn({ km: TUE[w] }), key });
     const g = STR[d] != null ? gym(w + 1, d) : null;
     if (g) list.push({ s: { ...g, brk }, key: key + "s" });
+    if (brk && d === 3) list.push({ s: lowerStrength(w), key: key + "l" });
     return list;
   }
   const exerciseLabel = e => e.label || (e.mix ? "Бокс · серии прямых и защита" : e.n);
-  const exFor = s => EX[s.ex].map((e, i) => ({ e, i })).filter(x => !(s.brk && x.e.legs));
+  const exFor = s => (s.exercises || EX[s.ex]).map((e, i) => ({ e, i })).filter(x => !(s.brk && x.e.legs));
 
   // ---- Рендер ----
   function todayIdx() {
@@ -893,7 +953,7 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
       const n = setsFor(s.wk, e.sets), st = state.sets[key + ":" + i] || {}, d = st.d || [];
       const cnt = Array.from({ length: n }, (_, k) => !!d[k]).filter(Boolean).length;
       return `<div class="ex${cnt === n ? " complete" : ""}">
-        <button class="ex-name" type="button" data-info="${s.ex}|${i}">${exerciseLabel(e)} <span class="i">i</span></button>
+        <button class="ex-name" type="button" data-info="${key}|${i}">${exerciseLabel(e)} <span class="i">i</span></button>
         <div class="ex-meta">${n > 1 ? n + " × " : ""}${e.reps}${e.rest ? ` · отдых ${e.rest} с` : ""}</div>
         <div class="ex-tip">${e.tip}</div>
         <div class="sets">
@@ -969,10 +1029,11 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
     st.d = (st.d || []).slice(); st.d[+k] = !st.d[+k];
     for (let x = 0; x < st.d.length; x++) st.d[x] = !!st.d[x];
     state.sets[id] = st;
-    const complete = j => { const n = setsFor(s.wk, EX[s.ex][j].sets), dd = (state.sets[key + ":" + j] || {}).d || []; return Array.from({ length: n }, (_, q) => !!dd[q]).every(Boolean); };
+    rememberCardio(key, s);
+    const complete = j => { const n = setsFor(s.wk, list.find(x => x.i === j).e.sets), dd = (state.sets[key + ":" + j] || {}).d || []; return Array.from({ length: n }, (_, q) => !!dd[q]).every(Boolean); };
     const allDone = list.every(x => complete(x.i));
     if (allDone) state.done[key] = true;
-    const e = EX[s.ex][+i];
+    const e = list.find(x => x.i === +i).e;
     if (st.d[+k] && !allDone && e.rest > 0) {
       ensureAudio();
       const n = setsFor(s.wk, e.sets), pos = list.findIndex(x => x.i === +i), nx = list[pos + 1];
@@ -1348,6 +1409,7 @@ splits — темп каждого километра по порядку в ф�
     ];
   }
   function setDone(c, i, k) {
+    rememberCardio(c.key, c.s);
     const id = c.key + ":" + i, st = Object.assign({ d: [], r: "" }, state.sets[id]);
     st.d = (st.d || []).slice(); st.d[k] = true;
     for (let x = 0; x < st.d.length; x++) st.d[x] = !!st.d[x];
@@ -1534,7 +1596,7 @@ splits — темп каждого километра по порядку в ф�
     const cb = e.target.closest("[data-coach]");
     if (cb) { startCoach(cb.dataset.coach); return; }
     const inf = e.target.closest("[data-info]");
-    if (inf) { const [ex, i] = inf.dataset.info.split("|"); const E = EX[ex] || EX[+ex]; if (E && E[+i]) openInfo(E[+i]); return; }
+    if (inf) { const [key, i] = inf.dataset.info.split("|"); const item = curToday.list.find(x => x.key === key); const exercise = item && exFor(item.s).find(x => x.i === +i); if (exercise) openInfo(exercise.e); return; }
     const bk = e.target.closest("[data-break]");
     if (bk) {
       const t = today0();
@@ -1548,7 +1610,11 @@ splits — темп каждого километра по порядку в ф�
     const c = e.target.closest(".check");
     if (c) {
       const k = c.dataset.key;
-      if (state.done[k]) delete state.done[k]; else state.done[k] = true;
+      if (state.done[k]) delete state.done[k]; else {
+        const item = curToday.list.find(x => x.key === k);
+        if (item) rememberCardio(k, item.s);
+        state.done[k] = true;
+      }
       save(); renderHeader(); renderWeeks(); renderToday(); return;
     }
     const st = e.target.closest("[data-set]");
