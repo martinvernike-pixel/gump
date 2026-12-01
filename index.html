@@ -710,14 +710,16 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
     if (s.type === "quality" && d !== 2) {
       ex = "int";
       const tempo = s.pace === "tempo" && s.title !== "Фартлек";
-      title = tempo ? "Кардио · темповые раунды" : "Кардио · короткие интервалы";
+      title = tempo ? "Кардио · темповые раунды" : "Кардио · интервалы";
       const plannedRepeats = Number(s.desc.match(/(\d+) ×/)?.[1]);
-      hold = tempo ? 240 : 60;
+      const interval = s.desc.match(/\d+ × (\d+(?:[,.]\d+)?) (км|м)(?=[\s,.]|$)/u);
+      const intervalMeters = interval ? Number(interval[1].replace(",", ".")) * (interval[2] === "км" ? 1000 : 1) : 0;
+      hold = tempo ? 240 : intervalMeters >= 1500 ? 180 : intervalMeters >= 1000 ? 120 : intervalMeters >= 800 ? 90 : 60;
       rest = tempo ? 45 : 60;
       rounds = tempo ? clamp(Math.round(s.km / 2), 4, 6)
         : clamp(plannedRepeats || Math.round(s.km / 2), 4, 8);
       tip = tempo ? "Держи ровное контролируемое усилие, без рывков."
-        : "Быстрая серия без подскоков. Сбрасывай темп между отрезками.";
+        : "Работай сериями в темпе, который можешь удержать весь отрезок, без подскоков. Сбрасывай темп между отрезками.";
       tip += " Усиливай работу только если интенсивная нагрузка уже разрешена.";
     } else {
       const [fast, slow] = paces()[s.pace || "easy"];
