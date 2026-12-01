@@ -524,10 +524,10 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
       { n: "Задняя поверхность бедра", sets: 1, reps: "20 мин", rest: 0, tip: "Твоя программа с YouTube. Плавно, без рывков, дыши.", hold: 1200, video: "ham" },
       { n: "Общая гибкость", sets: 1, reps: "15 мин", rest: 0, tip: "Твоя программа с YouTube. После длительной в воскресенье особенно полезно.", hold: 900, video: "flex" }
     ],
-    // ---- Замены бега на время перерыва: гиря 16 кг, гантели 1–2 кг, груша. Без прыжков и подскоков, стопа плоско ----
+    // ---- Замены бега на время перерыва: гиря 16 кг, две гири по 2,5 кг, перекладины и груша по погоде. Без прыжков и подскоков, стопа плоско ----
     box: [
-      { n: "Бой с тенью с гантелями 1–2 кг", sets: 2, reps: "2 мин", rest: 30, hold: 120, tip: "Разминка. Стопы плоско, без подскоков, руки у подбородка" },
-      { n: "Груша, ровный темп", sets: 8, reps: "3 мин", rest: 60, hold: 180, mix: true, tip: "Чередуй подходы: нечётные — груша, чётные — велотренажёр сидя или быстрый бой с тенью сидя. Держи темп, при котором ещё можешь говорить фразами." },
+      { n: "Бой с тенью с гантелями 1–2 кг", label: "Бой с тенью · разминка", sets: 2, reps: "2 мин", rest: 30, hold: 120, tip: "Разминка. Стопы плоско, без подскоков, руки у подбородка" },
+      { n: "Груша, ровный темп", sets: 8, reps: "3 мин", rest: 60, hold: 180, mix: true, tip: "Нечётные раунды — серии прямых без веса. Мягкая груша по желанию. Чётные — уклон корпусом и ответная серия. Стопы на месте, темп разговорный." },
       { n: "Махи гирей 16 кг", sets: 3, reps: "15", rest: 60, tip: "Толчок тазом, гиря до уровня груди, пятки на полу" },
       { n: "Мёртвый жук", sets: 3, reps: "10 / сторону", rest: 45, tip: "Поясница прижата к полу, медленно" }
     ],
@@ -535,28 +535,28 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
       { n: "Становая тяга с гирей 16 кг", sets: 4, reps: "12", rest: 90, tip: "Таз назад, спина нейтральная, вес на всю стопу" },
       { n: "Махи гирей двумя руками", sets: 5, reps: "15", rest: 60, tip: "Взрыв тазом, руки только держат гирю" },
       { n: "Тяга гири в наклоне с опорой", sets: 4, reps: "10 / руку", rest: 60, tip: "Колено и рука на скамье или диване: стопа почти не нагружена" },
-      { n: "Жим гири одной рукой", sets: 4, reps: "6–8 / руку", rest: 90, tip: "Можно сидя, если стоять неприятно. Пресс и ягодицы напряжены" },
+      { n: "Жим гири одной рукой", sets: 4, reps: "6–8 / руку", rest: 90, tip: "Когда 16 кг много, возьми одну гирю 2,5 кг. Пресс и ягодицы напряжены." },
       { n: "Ягодичный мост на одной ноге", sets: 3, reps: "12 / ногу", rest: 45, tip: "Опора на пятку. Если отдаёт в голень или ахилл, делай на двух ногах с гирей на тазу" },
       { n: "Турецкий подъём", sets: 3, reps: "2 / сторону", rest: 90, tip: "Начни с маленькой гири, техника важнее веса" }
     ],
     int: [
-      { n: "Бой с тенью с гантелями", sets: 2, reps: "2 мин", rest: 30, hold: 120, tip: "Разминка, постепенно ускоряйся" },
-      { n: "Груша: 30 с максимально", sets: 10, reps: "30 с", rest: 30, hold: 30, mix: true, tip: "Нечётные — груша, чётные — велотренажёр сидя или быстрый бой с тенью сидя. Если интенсивная нагрузка уже разрешена, ускорься до усилия, при котором можешь сказать несколько слов. В паузе сбрось темп." },
-      { n: "Махи гирей 16 кг", sets: 6, reps: "20", rest: 40, tip: "Быстрый темп: это замена беговым интервалам" },
-      { n: "Груша, заминка", sets: 2, reps: "3 мин", rest: 30, hold: 180, tip: "Совсем легко, восстанавливай дыхание" }
+      { n: "Бой с тенью с гантелями", label: "Бой с тенью · разминка", sets: 2, reps: "2 мин", rest: 30, hold: 120, tip: "Разминка, постепенно ускоряйся" },
+      { n: "Груша: 30 с максимально", sets: 10, reps: "30 с", rest: 30, hold: 30, mix: true, tip: "Нечётные — быстрые серии прямых, чётные — уклон и ответная серия. Работай без веса и подскоков. Если интенсивная нагрузка разрешена, в быстром раунде держи усилие, при котором можешь сказать несколько слов. В паузе сбрось темп." },
+      { n: "Махи гирей 16 кг", sets: 6, reps: "20", rest: 40, tip: "Отдельный силовой блок с 16 кг. Сохраняй технику и заканчивай подход, если она ухудшается." },
+      { n: "Груша, заминка", label: "Бой с тенью · заминка", sets: 2, reps: "3 мин", rest: 30, hold: 180, tip: "Совсем легко, восстанавливай дыхание" }
     ],
     lng: [
-      { n: "Груша, ровный темп · блок 1", sets: 6, reps: "3 мин", rest: 60, hold: 180, mix: true, tip: "Чередуй грушу и велотренажёр сидя. Если велотренажёра нет, чередуй грушу с боем с тенью сидя. Держи разговорный темп." },
-      { n: "Груша, ровный темп · блок 2", sets: 6, reps: "3 мин", rest: 60, hold: 180, mix: true, tip: "Продолжай чередовать грушу с велотренажёром сидя или боем с тенью сидя. Держи разговорный темп." },
+      { n: "Груша, ровный темп · блок 1", sets: 6, reps: "3 мин", rest: 60, hold: 180, mix: true, tip: "Чередуй серии прямых и защиту с ответной серией без веса. Если груша мягкая, прямые можно делать на ней. Держи разговорный темп." },
+      { n: "Груша, ровный темп · блок 2", sets: 6, reps: "3 мин", rest: 60, hold: 180, mix: true, tip: "Продолжай чередовать серии прямых и защиту с ответной серией. Держи разговорный темп." },
       { n: "Круг с гирей", sets: 4, reps: "10 махов + 5 тяг/руку + 5 жимов/руку", rest: 90, tip: "Без пауз внутри круга, пульс в аэробной зоне" },
-      { n: "Бой с тенью с гантелями", sets: 2, reps: "3 мин", rest: 30, hold: 180, tip: "Заминка, легко" }
+      { n: "Бой с тенью с гантелями", label: "Бой с тенью · заминка", sets: 2, reps: "3 мин", rest: 30, hold: 180, tip: "Заминка, легко" }
     ]
   };
   const CROSS = {
     1: { title: "Смешанное кардио · аэробное", ex: "box", desc: "Около 45 минут. Держит аэробную базу вместо лёгкого бега." },
     2: { title: "Гиря · сила", ex: "kb", desc: "Задняя цепь, спина и кор. Стопа и голень почти не нагружены." },
     4: { title: "Смешанное кардио · интервалы", ex: "int", desc: "Около 35 минут. Замена беговой интенсивности." },
-    6: { title: "Длинная кардио-сессия", ex: "lng", desc: "70–80 минут: груша и гиря. Замена длительной." }
+    6: { title: "Длинная кардио-сессия", ex: "lng", desc: "Бой с тенью, затем круг с гирей. Мягкая груша по желанию." }
   };
   const setsFor = (w, n) => n <= 1 ? n : w === 18 ? 2 : w >= 16 ? Math.max(2, n - 1) : n;
   const fmtHold = s => s >= 60 ? Math.round(s / 60) + " мин" : s + " с";
@@ -720,6 +720,7 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
     if (g) list.push({ s: { ...g, brk }, key: key + "s" });
     return list;
   }
+  const exerciseLabel = e => e.label || (e.mix ? "Бокс · серии прямых и защита" : e.n);
   const exFor = s => EX[s.ex].map((e, i) => ({ e, i })).filter(x => !(s.brk && x.e.legs));
 
   // ---- Рендер ----
@@ -803,7 +804,7 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
             <div class="d-body">
               <div class="d-title">${s.title}${s.km ? `<span class="km">${kmStr(s.km)} км</span>` : ""}</div>
               <div class="d-desc">${s.desc}</div>
-              ${s.ex != null ? `<div class="d-desc">${exFor(s).map(x => x.e.n).join(" · ")}</div>` : ""}
+              ${s.ex != null ? `<div class="d-desc">${exFor(s).map(x => exerciseLabel(x.e)).join(" · ")}</div>` : ""}
               ${pace ? `<div class="d-pace">${pace}</div>` : ""}
             </div>
             <div class="d-actions">
@@ -892,11 +893,11 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
       const n = setsFor(s.wk, e.sets), st = state.sets[key + ":" + i] || {}, d = st.d || [];
       const cnt = Array.from({ length: n }, (_, k) => !!d[k]).filter(Boolean).length;
       return `<div class="ex${cnt === n ? " complete" : ""}">
-        <button class="ex-name" type="button" data-info="${s.ex}|${i}">${e.n} <span class="i">i</span></button>
+        <button class="ex-name" type="button" data-info="${s.ex}|${i}">${exerciseLabel(e)} <span class="i">i</span></button>
         <div class="ex-meta">${n > 1 ? n + " × " : ""}${e.reps}${e.rest ? ` · отдых ${e.rest} с` : ""}</div>
         <div class="ex-tip">${e.tip}</div>
         <div class="sets">
-          ${Array.from({ length: n }, (_, k) => `<button class="set" aria-pressed="${!!d[k]}" data-set="${key}|${i}|${k}" aria-label="${e.n}, ${n > 1 ? "подход " + (k + 1) : "выполнено"}">${n > 1 ? k + 1 : "✓"}</button>`).join("")}
+          ${Array.from({ length: n }, (_, k) => `<button class="set" aria-pressed="${!!d[k]}" data-set="${key}|${i}|${k}" aria-label="${exerciseLabel(e)}, ${n > 1 ? "подход " + (k + 1) : "выполнено"}">${n > 1 ? k + 1 : "✓"}</button>`).join("")}
           ${e.hold ? `<button class="ghost" data-hold="${e.hold}">⏱ ${fmtHold(e.hold)}</button>` : ""}
           ${e.video
             ? (videoUrl(e.video) ? `<a class="ghost" href="${esc(videoUrl(e.video))}" target="_blank" rel="noopener">▶ Видео</a>` : "")
@@ -1235,7 +1236,7 @@ splits — темп каждого километра по порядку в ф�
     flex: { pos: [pz({ hd: [62,31], el: [60,26], ha: [60,12] }), { hd: [79,87], sh: [74,79], el: [74,92], ha: [72,102], hp: [57,62], kn: [58,83], ft: [58,104] }], cap: ["Вытяжение", "Наклон"], tips: ["Двигайся плавно, без боли.", "В каждой позиции 20–30 секунд.", "Выдох на углублении растяжки."], yt: "растяжка всего тела 15 минут" },
     shadow: { pos: [pz({ props: [["db", 70, 34], ["db", 73, 40]] }, GUARD), pz({ props: [["db", 93, 38], ["db", 73, 40]] }, JAB)], cap: ["Стойка", "Джеб"], tips: ["Руки у подбородка, удар и сразу назад.", "Стопы стоят на полу, без подскоков.", "Дыши на каждом ударе."], yt: "бой с тенью с гантелями для начинающих" },
     bag: { pos: [pz({ props: [BAGP] }, GUARD), pz({ props: [BAGP] }, JAB)], cap: ["Стойка", "Удар"], tips: ["Удар идёт от разворота таза и корпуса.", "Ноги на месте, вес на всей стопе — щадим голень.", "Ровный темп: должен мочь говорить фразами."], yt: "работа на боксёрской груше для начинающих" },
-    bagFast: { pos: [pz({ props: [BAGP] }, GUARD), pz({ el2: [80,42], ha2: [95,40], props: [BAGP] }, GUARD)], cap: ["Стойка", "Серия"], tips: ["30 секунд максимум ударов прямыми.", "Ноги на месте, работают руки и корпус.", "В отдых встряхни руки, восстанови дыхание."], yt: "интервальная тренировка боксёрская груша" },
+    bagFast: { pos: [pz({ props: [BAGP] }, GUARD), pz({ el2: [80,42], ha2: [95,40], props: [BAGP] }, GUARD)], cap: ["Стойка", "Серия"], tips: ["30 секунд быстрых серий прямых с контролем техники.", "Ноги на месте, работают руки и корпус.", "В отдых встряхни руки, восстанови дыхание."], yt: "интервальная тренировка боксёрская груша" },
     swing: { pos: [SW_LO, SW_HI], cap: ["Замах между ног", "Толчок тазом"], tips: ["Движение от таза: назад и резко вперёд.", "Руки — просто верёвки, гиря летит до груди.", "Вверху ягодицы сжаты, спина прямая, пятки на полу."], yt: "махи гирей двумя руками техника" },
     deadbug: { pos: [
       pz({ el: [28,84], ha: [28,70], kn: [56,82], ft: [72,82] }, LIE),
@@ -1283,15 +1284,16 @@ splits — темп каждого километра по порядку в ф�
     </svg>`;
   }
   function openInfo(e) {
-    const d = INFO[KEYMAP[e.n]], sh = $("sheet");
+    const d = e.label || e.mix ? null : INFO[KEYMAP[e.n]], sh = $("sheet");
+    const name = exerciseLabel(e);
     const caps = d ? (d.cap || (d.pos.length === 1 ? ["Положение"] : ["Старт", "Финиш"])) : [];
-    sh.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(e.n)}">
-      <div class="sheet-head"><div><div class="label">Техника</div><h3>${esc(e.n)}</h3></div><button class="navbtn" data-close aria-label="Закрыть">✕</button></div>
+    sh.innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(name)}">
+      <div class="sheet-head"><div><div class="label">Техника</div><h3>${esc(name)}</h3></div><button class="navbtn" data-close aria-label="Закрыть">✕</button></div>
       ${d ? `<div class="poses">${d.pos.map((p, j) => `<figure>${fig(p)}<figcaption>${caps[j] || ""}</figcaption></figure>`).join("")}</div>` : ""}
       <div class="ex-tip">${esc(e.tip)}</div>
       ${d ? `<ul class="tips">${d.tips.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
       <div class="ex-meta">${e.sets > 1 ? e.sets + " × " : ""}${esc(e.reps)}${e.rest ? ` · отдых ${e.rest} с` : ""}</div>
-      <a class="btn yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent(d ? d.yt : e.n + " техника")}" target="_blank" rel="noopener">▶ Видео на YouTube</a>
+      <a class="btn yt" href="https://www.youtube.com/results?search_query=${encodeURIComponent(d ? d.yt : name + " техника")}" target="_blank" rel="noopener">▶ Видео на YouTube</a>
     </div>`;
     sh.hidden = false;
   }
@@ -1333,7 +1335,7 @@ splits — темп каждого километра по порядку в ф�
   function stepIntro(st, withName) {
     const e = st.e;
     return [
-      withName && !e.mix ? "name:" + e.n : null,
+      withName && !e.mix && !e.label ? "name:" + e.n : null,
       st.n > 1 ? `set:${st.k + 1}:${st.n}` : null,
       isTimed(e) ? "time:" + e.hold : "reps:" + e.reps
     ];
@@ -1432,7 +1434,7 @@ splits — темп каждого километра по порядку в ф�
     const showSt = c.phase === "rest" ? next : st;
     $("coach").dataset.phase = c.phase;
     $("cPhase").textContent = (c.paused ? "Пауза · " : "") + PH[c.phase];
-    $("cName").textContent = done ? "Тренировка завершена" : (showSt.e.mix ? (showSt.k % 2 ? "Велотренажёр или бой с тенью сидя" : "Груша") : showSt.e.n);
+    $("cName").textContent = done ? "Тренировка завершена" : (showSt.e.mix ? (showSt.k % 2 ? "Тень · защита и ответ" : "Серии прямых · тень или мягкая груша") : exerciseLabel(showSt.e));
     $("cSet").textContent = done ? `${c.s.title}: все подходы отмечены` : (c.phase === "rest" ? "Дальше: " : "") + (showSt.n > 1 ? `подход ${showSt.k + 1} из ${showSt.n} · ` : "") + (isTimed(showSt.e) ? fmtHold(showSt.e.hold) : showSt.e.reps);
     $("cTip").textContent = done ? "" : showSt.e.tip;
     $("cCount").textContent = done ? "" : `Шаг ${Math.min(c.idx + 1, c.steps.length)} из ${c.steps.length}`;
