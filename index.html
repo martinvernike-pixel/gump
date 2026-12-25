@@ -115,6 +115,12 @@ summary::-webkit-details-marker { display: none }
 .card { background: var(--surface); border-radius: 24px; padding: 16px }
 .log-form { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px }
 .log-form .wide { grid-column: 1 / -1 }
+.time-fields { display: flex; gap: 6px }
+.time-fields label { flex: 1; min-width: 0; font-size: 11px; color: var(--muted) }
+.time-fields input { width: 100%; min-width: 0; padding: 9px 5px; text-align: center }
+.shot-previews { display: flex; gap: 10px; overflow-x: auto }
+.shot-previews img { max-width: 220px; max-height: 340px; object-fit: contain; border-radius: 12px }
+.shot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px }
 .btn { background: var(--accent); color: var(--accent-ink); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); border-radius: 999px; font-family: var(--f-display); font-weight: 800; letter-spacing: .01em; padding: 10px 16px; cursor: pointer; font-size: 15px }
 .btn:active { transform: translate(2px, 2px); box-shadow: none }
 .form-foot { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; flex-wrap: wrap }
@@ -232,6 +238,7 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
 .note { font-size: 13.5px; background: var(--soft); border-radius: 12px; padding: 8px 10px }
 
 @media (max-width: 640px) {
+  .log-form .run-time { grid-column: 1 / -1 }
   .bib { grid-template-columns: 1fr }
   .count { text-align: left }
   .log-form, .stats { grid-template-columns: repeat(2, minmax(0, 1fr)) }
@@ -329,7 +336,7 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
     </div>
     <div class="settings">
       <label class="field"><span class="label">Прогноз даты марафона</span><input type="date" id="raceDate" readonly></label>
-      <label class="field"><span class="label">Целевое время</span><input type="text" id="goalTime" inputmode="numeric" placeholder="4:15:00" size="8"></label>
+      <label class="field"><span class="label">Целевое время</span><input type="text" id="goalTime" inputmode="text" placeholder="4:15:00" size="8"></label>
       <div class="field">
         <span class="label">Твои темпы, мин/км</span>
         <div class="paces" id="paces"></div>
@@ -355,20 +362,30 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
   </section>
 
   <section id="view-log" hidden>
-    <div class="card shot" id="shotCard" hidden>
+    <div class="card shot" id="shotCard" tabindex="0">
       <div>
-        <div class="label">Без ручного ввода</div>
         <h3>Скриншот пробежки</h3>
-        <div class="hint">Сделай скриншот итогов в Strava, Nike Run Club или другом беговом приложении. Можно 2–3 экрана: итоги и отрезки. Я распознаю дистанцию, время, темп по километрам, паузы и пульс и заполню форму ниже.</div>
+        <div class="hint">Выбери до трёх скриншотов из Фото или вставь из буфера. Дистанция и время распознаются на устройстве. Для загрузки распознавания нужен интернет. Перед сохранением проверь цифры.</div>
       </div>
-      <label class="btn" for="shotInput" id="shotLabel">📷 Загрузить скриншот</label>
-      <input type="file" id="shotInput" accept="image/png,image/jpeg,image/webp,image/gif" multiple class="vh">
+      <div class="shot-actions">
+        <button class="btn" type="button" id="shotChoose">📷 Добавить скриншот</button>
+        <button class="ghost" type="button" id="shotRecognize" hidden>Распознать</button>
+        <button class="ghost" type="button" id="shotClear" hidden>Убрать</button>
+      </div>
+      <input type="file" id="shotInput" accept="image/*" multiple class="vh">
+      <div class="shot-previews" id="shotPreviews" hidden></div>
       <div class="hint" id="shotStatus" aria-live="polite"></div>
     </div>
     <form class="card log-form" id="logForm">
       <label class="field"><span class="label">Дата</span><input type="date" id="logDate" required></label>
-      <label class="field"><span class="label">Дистанция, км</span><input type="number" id="logKm" step="0.01" min="0.1" max="100" required placeholder="10"></label>
-      <label class="field"><span class="label">Время</span><input type="text" id="logTime" placeholder="58:30" inputmode="numeric" required></label>
+      <label class="field"><span class="label">Дистанция, км</span><input type="number" id="logKm" inputmode="decimal" step="0.01" min="0.1" max="100" required placeholder="10"></label>
+      <div class="field run-time"><span class="label" id="logTimeLabel">Время</span>
+        <div class="time-fields" role="group" aria-labelledby="logTimeLabel">
+          <label>Часы<input type="number" id="logHours" inputmode="numeric" min="0" max="99" step="1" placeholder="0" aria-label="Время пробежки, часы"></label>
+          <label>Минуты<input type="number" id="logMinutes" inputmode="numeric" min="0" max="5999" step="1" placeholder="58" aria-label="Время пробежки, минуты"></label>
+          <label>Секунды<input type="number" id="logSeconds" inputmode="numeric" min="0" max="59" step="1" placeholder="30" aria-label="Время пробежки, секунды"></label>
+        </div>
+      </div>
       <label class="field"><span class="label">Самочувствие</span>
         <select id="logFeel">
           <option value="5">Отлично</option><option value="4" selected>Хорошо</option><option value="3">Нормально</option>
@@ -377,7 +394,7 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
       <label class="field wide"><span class="label">Заметка</span><input type="text" id="logNote" maxlength="200" placeholder="Пульс, погода, обувь, как ощущались ноги"></label>
       <div class="form-foot">
         <button class="btn" type="submit">Добавить пробежку</button>
-        <span class="hint" id="logHint">Время в формате мм:сс или ч:мм:сс</span>
+        <span class="hint" id="logHint">Вводи часы, минуты и секунды отдельно. Можно вставить время целиком, например 1:05:30.</span>
       </div>
     </form>
     <div class="stats" id="stats"></div>
@@ -945,7 +962,7 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
       <div class="d-desc">${s.desc}</div>
       ${pl ? `<div class="d-pace">${pl}</div>` : ""}
       ${afterBreak(viewDate) ? `<div class="note"><b>Первая неделя после перерыва:</b> половина объёма, без интенсивности.</div>` : ""}
-      <div class="d-actions">${sampleFn ? `<button class="btn" data-shot="${iso(viewDate)}">📷 Скриншот пробежки</button>` : ""}<button class="ghost" data-log="${key}">Записать вручную</button></div>
+      <div class="d-actions"><button class="btn" data-shot="${iso(viewDate)}">📷 Скриншот пробежки</button><button class="ghost" data-log="${key}">Записать вручную</button></div>
     </div>`;
   }
   const videoUrl = id => { const u = (state.videos || {})[id] || ""; return /^https:\/\//.test(u) ? u : ""; };
@@ -1045,57 +1062,136 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
     save(); renderHeader(); renderWeeks(); renderToday();
   }
 
-  // ---- Скриншот пробежки ----
-  let sampleFn = null, shotMax = 3, shotDate = null, pendingExtra = null, shotBusy = false;
-  const SHOT_ERR = {
-    not_granted: "Чтобы распознавать скриншоты, разреши приложению обращаться к Claude.",
-    rate_limited: "Слишком много запросов. Попробуй через пару минут.",
-    image_rejected: "Этот файл не подошёл. Нужен скриншот в PNG или JPG.",
-    invalid_json: "Не получилось разобрать ответ. Попробуй ещё раз.",
-    refused: "Не получилось распознать этот скриншот. Попробуй экран с итогами пробежки.",
-    session_expired: "Войди в claude.ai заново и попробуй ещё раз."
-  };
-  $("shotInput").addEventListener("change", async e => {
-    const files = [...e.target.files].slice(0, shotMax);
-    e.target.value = "";
-    if (!files.length || !sampleFn || shotBusy) return;
-    shotBusy = true;
+  // ---- Ввод времени и скриншоты ----
+  const runTimeIds = ["logHours", "logMinutes", "logSeconds"];
+  const runTimeValues = () => runTimeIds.map(id => String($(id).value || ""));
+  function setRunTime(sec) {
+    const values = sec ? [Math.floor(sec / 3600), Math.floor(sec % 3600 / 60), sec % 60] : ["", "", ""];
+    runTimeIds.forEach((id, i) => { $(id).value = values[i]; });
+  }
+  function readRunTime() {
+    const values = runTimeValues().map(value => value.trim() || "0");
+    if (values.some(value => !/^\d+$/.test(value))) return null;
+    const [hours, minutes, seconds] = values.map(Number);
+    if (hours > 99 || minutes > 5999 || seconds > 59) return null;
+    return hours * 3600 + minutes * 60 + seconds || null;
+  }
+  runTimeIds.forEach(id => $(id).addEventListener("paste", e => {
+    const text = e.clipboardData && e.clipboardData.getData("text").trim();
+    if (!/^\d{1,4}:\d{2}(?::\d{2})?$/.test(text || "")) return;
+    const parts = text.split(":").map(Number), sec = parseTime(text);
+    if (!sec || parts.at(-1) > 59 || (parts.length === 3 && parts[1] > 59)) return;
+    e.preventDefault(); setRunTime(sec);
+  }));
+
+  let shotFiles = [], shotUrls = [], shotBusy = false, ocrLoading = null;
+  function clearShots() {
+    shotUrls.forEach(url => URL.revokeObjectURL(url));
+    shotFiles = []; shotUrls = [];
+    $("shotPreviews").innerHTML = "";
+    ["shotPreviews", "shotRecognize", "shotClear"].forEach(id => { $(id).hidden = true; });
+    $("shotStatus").textContent = "";
+  }
+  function chooseShots(files) {
+    if (shotBusy) return;
+    const images = Array.from(files).slice(0, 3);
+    if (!images.length) return;
+    if (images.some(file => !file.type.startsWith("image/") || file.size > 20 * 1024 * 1024)) {
+      $("shotStatus").textContent = "Выбери изображения размером до 20 МБ каждое.";
+      return;
+    }
+    clearShots(); shotFiles = images;
+    shotUrls = images.map(file => URL.createObjectURL(file));
+    $("shotPreviews").innerHTML = shotUrls.map((url, i) => `<img src="${url}" alt="Скриншот пробежки ${i + 1}">`).join("");
+    ["shotPreviews", "shotRecognize", "shotClear"].forEach(id => { $(id).hidden = false; });
     showView("log");
-    const st = $("shotStatus"), today = iso(new Date());
-    st.textContent = "Распознаю скриншот… обычно 10–40 секунд.";
-    const prompt = `На ${files.length > 1 ? "скриншотах" : "скриншоте"} итоги пробежки из бегового приложения (Strava, Nike Run Club, Apple Fitness, Garmin и т. п.). Сегодня ${today}.
-Извлеки данные и ответь только одним JSON-объектом такого вида:
-{"date":"YYYY-MM-DD или null","km":12.34,"time":"ч:мм:сс — время в движении","elapsed":"ч:мм:сс — общее время с паузами, или null","splits":["5:41","5:38"],"pauseSec":95,"avgHr":148,"elevation":42,"title":"название тренировки или null"}
-splits — темп каждого километра по порядку в формате м:сс (пустой массив, если отрезков не видно). pauseSec — сумма пауз в секундах (null, если не видно). avgHr — средний пульс (null, если нет). elevation — набор высоты в метрах (null, если нет).
-Дату словами («Вчера», «Сегодня», «суббота») переведи в дату относительно сегодняшней. Мили переведи в километры, а темп на милю — в темп на километр.
-Если на изображении нет итогов пробежки, ответь {"error":"коротко, почему"}.`;
+    $("shotStatus").textContent = "Нажми «Распознать» или перенеси цифры со скриншота в форму ниже.";
+  }
+  $("shotChoose").addEventListener("click", () => $("shotInput").click());
+  $("shotClear").addEventListener("click", clearShots);
+  $("shotInput").addEventListener("change", e => {
+    chooseShots(e.target.files); e.target.value = "";
+  });
+  document.addEventListener("paste", e => {
+    if ($("view-log").hidden || !e.clipboardData) return;
+    const files = Array.from(e.clipboardData.files).filter(file => file.type.startsWith("image/"));
+    if (files.length) { e.preventDefault(); chooseShots(files); }
+  });
+  function loadOCR() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (ocrLoading) return ocrLoading;
+    ocrLoading = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      const fail = () => { script.remove(); ocrLoading = null; reject(new Error("ocr-load")); };
+      const timeout = setTimeout(fail, 30000);
+      script.src = "https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js";
+      script.onload = () => { clearTimeout(timeout); resolve(window.Tesseract); };
+      script.onerror = () => { clearTimeout(timeout); fail(); };
+      document.head.appendChild(script);
+    });
+    return ocrLoading;
+  }
+  function readShotText(text) {
+    const lines = text.toLowerCase().replace(/：/g, ":").split(/\n/).map(line => line.trim()).filter(Boolean);
+    const distancePattern = /(\d+(?:[.,]\d{1,3})?)\s*(km|км|kilomet(?:er|re)s?|mi(?:les)?)(?=$|[^a-zа-я])/i;
+    let km = null, sec = null;
+    for (const line of lines) {
+      const match = line.match(distancePattern);
+      if (match && !/[/÷]\s*$/.test(line.slice(0, match.index))) {
+        const distance = Number(match[1].replace(",", ".")) * (/^mi/.test(match[2]) ? 1.609344 : 1);
+        if (distance >= 0.1 && distance <= 100) { km = Math.round(distance * 100) / 100; break; }
+      }
+    }
+    const validTime = line => {
+      const match = line.match(/\b\d{1,3}:\d{2}(?::\d{2})?\b/);
+      if (!match || /темп|pace|[/÷]\s*(?:км|km|mi)/.test(line)) return null;
+      const parts = match[0].split(":").map(Number);
+      if (parts.at(-1) > 59 || (parts.length === 3 && parts[1] > 59)) return null;
+      return parseTime(match[0]);
+    };
+    // A labelled duration avoids mistaking a pace or status-bar clock for a result.
+    const timeLabel = /moving time|время в движении|длительность|duration|время тренировки|общее время|elapsed time|total time|^время(?:\s|$|:)|^time(?:\s|$|:)/;
+    const moving = lines.findIndex(line => /moving time|время в движении/.test(line));
+    const labelled = moving >= 0 ? moving : lines.findIndex(line => timeLabel.test(line));
+    if (labelled >= 0) {
+      sec = [lines[labelled], lines[labelled + 1], lines[labelled - 1]].filter(Boolean).map(validTime).find(value => value > 0) || null;
+    }
+    if (!sec) sec = lines.filter(line => /\b\d{1,2}:\d{2}:\d{2}\b/.test(line)).map(validTime).find(value => value > 0) || null;
+    return { km, sec };
+  }
+  $("shotRecognize").addEventListener("click", async () => {
+    if (shotBusy || !shotFiles.length) return;
+    shotBusy = true;
+    ["shotChoose", "shotRecognize", "shotClear"].forEach(id => { $(id).disabled = true; });
+    const st = $("shotStatus"), initialKm = $("logKm").value, initialTime = runTimeValues().join("|");
+    let worker;
+    st.textContent = "Загружаю распознавание…";
     try {
-      const r = await sampleFn.json(prompt, { images: files });
-      if (!r || r.error || !(+r.km > 0)) {
-        st.textContent = r && r.error ? "Не получилось: " + String(r.error).slice(0, 160) : "Не нашёл на скриншоте дистанцию. Пришли экран с итогами пробежки.";
-        return;
+      const OCR = await loadOCR();
+      worker = await OCR.createWorker(["eng", "rus"], 1, {
+        workerPath: "https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/worker.min.js",
+        corePath: "https://cdn.jsdelivr.net/npm/tesseract.js-core@6.0.0",
+        langPath: new URL("./ocr", location.href).href,
+        logger: message => {
+          if (message.status === "recognizing text") st.textContent = `Распознаю… ${Math.round(message.progress * 100)}%`;
+        }
+      });
+      const text = [];
+      for (const file of shotFiles) {
+        const result = await worker.recognize(file);
+        text.push(result.data.text);
       }
-      $("logDate").value = /^\d{4}-\d\d-\d\d$/.test(r.date || "") ? r.date : (shotDate || today);
-      $("logKm").value = Math.round(+r.km * 100) / 100;
-      $("logTime").value = parseTime(r.time) ? String(r.time) : (parseTime(r.elapsed) ? String(r.elapsed) : "");
-      $("logNote").value = r.title ? String(r.title).slice(0, 120) : "";
-      const moving = parseTime(r.time), total = parseTime(r.elapsed);
-      pendingExtra = {
-        splits: Array.isArray(r.splits) ? r.splits.map(String).filter(x => parseTime(x)).slice(0, 60) : [],
-        pauseSec: +r.pauseSec > 0 ? Math.round(+r.pauseSec) : (moving && total && total > moving ? total - moving : 0),
-        hr: +r.avgHr > 0 ? Math.round(+r.avgHr) : 0,
-        elev: +r.elevation > 0 ? Math.round(+r.elevation) : 0
-      };
-      st.textContent = "Готово. Проверь цифры, выбери самочувствие и нажми «Добавить пробежку».";
-      $("logForm").scrollIntoView({ block: "center" });
+      const result = readShotText(text.join("\n")), filled = [];
+      if (result.km && $("logKm").value === initialKm) { $("logKm").value = result.km; filled.push("дистанция"); }
+      if (result.sec && runTimeValues().join("|") === initialTime) { setRunTime(result.sec); filled.push("время"); }
+      st.textContent = filled.length ? `Заполнено — ${filled.join(", ")}. Проверь цифры и дату, затем нажми «Добавить пробежку».` : "Не удалось уверенно найти дистанцию и время. Введи их по скриншоту в форму ниже.";
     } catch (err) {
-      const code = err && err.code;
-      if (code === "cancelled") { st.textContent = ""; return; }
-      st.textContent = SHOT_ERR[code] || "Не получилось распознать. Попробуй ещё раз.";
-      if (["not_granted", "sampling_disabled", "images_unavailable", "not_declared", "capability_disabled", "capability_removed"].includes(code)) {
-        sampleFn = null; renderToday();
-      }
-    } finally { shotDate = null; shotBusy = false; }
+      st.textContent = "Распознавание не удалось. Проверь интернет или введи цифры по скриншоту в форму ниже.";
+    } finally {
+      if (worker) await worker.terminate().catch(() => {});
+      shotBusy = false;
+      ["shotChoose", "shotRecognize", "shotClear"].forEach(id => { $(id).disabled = false; });
+    }
   });
 
   // ---- Таймер ----
@@ -1632,19 +1728,31 @@ splits — темп каждого километра по порядку в ф�
     const op = e.target.closest("[data-open]");
     if (op) { viewDate = parseISO(op.dataset.open); renderToday(); showView("today"); return; }
     const sh = e.target.closest("[data-shot]");
-    if (sh) { shotDate = sh.dataset.shot; $("shotInput").click(); return; }
+    if (sh) {
+      if (shotBusy) { showView("log"); return; }
+      clearShots(); setRunTime(null);
+      $("logDate").value = sh.dataset.shot; $("logKm").value = ""; $("logNote").value = "";
+      showView("log"); $("shotInput").click(); return;
+    }
     const ld = e.target.closest("[data-logdate]");
-    if (ld) { $("logDate").value = ld.dataset.logdate; $("logKm").value = ""; $("logNote").value = ""; showView("log"); $("logKm").focus(); return; }
+    if (ld) {
+      if (shotBusy) { showView("log"); return; }
+      clearShots(); setRunTime(null);
+      $("logDate").value = ld.dataset.logdate; $("logKm").value = ""; $("logNote").value = "";
+      showView("log"); $("logKm").focus(); return;
+    }
     const l = e.target.closest("[data-log]");
     if (l) {
+      if (shotBusy) { showView("log"); return; }
       const date = l.dataset.runDate ? parseISO(l.dataset.runDate) : viewDate;
       const item = sessionsFor(date).list.find(({ key }) => key === l.dataset.log);
       if (!item) return;
       const { s } = item;
+      clearShots(); setRunTime(null);
       $("logDate").value = iso(date);
       $("logKm").value = s.km;
       $("logNote").value = s.title;
-      showView("log"); $("logTime").focus();
+      showView("log"); $("logMinutes").focus();
     }
   });
   $("goalTime").addEventListener("change", e => {
@@ -1655,15 +1763,19 @@ splits — темп каждого километра по порядку в ф�
   $("logDate").value = iso(new Date());
   $("logForm").addEventListener("submit", e => {
     e.preventDefault();
-    const km = parseFloat(String($("logKm").value).replace(",", ".")), sec = parseTime($("logTime").value);
-    if (!sec || !(km > 0)) { $("logHint").textContent = "Проверь время: например 58:30 или 1:45:00"; $("logTime").focus(); return; }
+    if (shotBusy) { $("logHint").textContent = "Дождись завершения распознавания, затем проверь цифры."; return; }
+    const km = Number(String($("logKm").value).replace(",", ".")), sec = readRunTime();
+    if (!sec || !Number.isFinite(km) || km < 0.1 || km > 100) {
+      $("logHint").textContent = "Проверь дистанцию и время. Например, 58 минут и 30 секунд.";
+      $("logMinutes").focus(); return;
+    }
     const date = $("logDate").value;
-    state.log.push(Object.assign({ id: Date.now().toString(36), date, km: Math.round(km*100)/100, sec, feel: +$("logFeel").value, note: $("logNote").value.trim() }, pendingExtra || {}));
-    pendingExtra = null;
+    if (!validDate(date)) { $("logHint").textContent = "Выбери дату пробежки."; $("logDate").focus(); return; }
+    state.log.push({ id: Date.now().toString(36), date, km: Math.round(km*100)/100, sec, feel: +$("logFeel").value, note: $("logNote").value.trim() });
     const S = date ? sessionsFor(parseISO(date)) : { list: [] };
     let marked = "";
     S.list.forEach(x => { if (isRun(x.s)) { state.done[x.key] = true; marked = x.s.title; } });
-    $("logKm").value = ""; $("logTime").value = ""; $("logNote").value = ""; $("shotStatus").textContent = "";
+    $("logKm").value = ""; setRunTime(null); $("logNote").value = ""; clearShots();
     $("logHint").textContent = marked ? `Пробежка добавлена, в плане отмечено: ${marked}` : "Пробежка добавлена";
     save(); renderLog(); renderHeader(); renderWeeks(); renderToday();
   });
