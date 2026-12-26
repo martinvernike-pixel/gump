@@ -67,12 +67,21 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .progress-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); gap: 8px; flex-wrap: wrap }
 
 .tabs { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; margin: 0; background: var(--surface); border-top: 1px solid var(--line);
-  display: grid; grid-template-columns: repeat(3, 1fr);
+  display: grid; grid-template-columns: repeat(4, 1fr);
   padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)) }
 .tab { font-family: var(--f-body); font-size: 12.5px; font-weight: 700; background: none; border: 0; display: grid; justify-items: center; gap: 2px; padding: 6px 4px; color: var(--muted); cursor: pointer }
 .tab .ic { font-size: 24px; line-height: 1 }
 .tab[aria-selected="true"] { color: var(--accent) }
 #view-today, #view-plan, #view-log { margin-top: 22px }
+#view-prep { margin-top: 22px; display: grid; gap: 14px }
+.prep-days, .prep-week, .prep-history { display: flex; gap: 8px; flex-wrap: wrap }
+.prep-days label { display: flex; gap: 5px; align-items: center; padding: 5px 0 }
+.prep-days input { width: auto }
+.prep-week button { flex: 1; min-width: 38px; padding: 8px 4px }
+.prep-week [aria-pressed="true"] { background: var(--accent); color: var(--accent-ink) }
+.prep-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end }
+.prep-controls .field { min-width: 130px }
+.prep-history button { text-align: left }
 
 .weeks { display: grid; gap: 10px }
 details.week { background: var(--surface); border: 2px solid var(--line); border-radius: 20px }
@@ -353,9 +362,11 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
     <button class="tab" role="tab" id="tab-today" aria-selected="true" data-view="today"><span class="ic" aria-hidden="true">☀️</span>Сегодня</button>
     <button class="tab" role="tab" id="tab-plan" aria-selected="false" data-view="plan"><span class="ic" aria-hidden="true">🗓️</span>План</button>
     <button class="tab" role="tab" id="tab-log" aria-selected="false" data-view="log"><span class="ic" aria-hidden="true">📝</span>Журнал</button>
+    <button class="tab" role="tab" id="tab-prep" aria-selected="false" data-view="prep"><span class="ic" aria-hidden="true">🦵</span>Ноги</button>
   </nav>
 
   <section id="view-today"></section>
+  <section id="view-prep" hidden></section>
 
   <section id="view-plan" hidden>
     <div class="weeks" id="weeks"></div>
@@ -803,6 +814,214 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
   const exerciseLabel = e => e.label || (e.mix ? "Бокс · серии прямых и защита" : e.n);
   const exFor = s => (s.exercises || EX[s.ex]).map((e, i) => ({ e, i })).filter(x => !(s.brk && x.e.legs));
 
+  // ---- Независимая подготовка ног к бегу ----
+  const PREP_DAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
+  const PREP_LEGACY_EX = [
+    { id: "ankle-rock", n: "Голеностоп · колено вперёд", fixed: 1, reps: "8–10 на ногу", tip: "Держись за перекладину. Плавно подай колено вперёд по линии стопы, пятка остаётся на земле. Двигайся в комфортной амплитуде." },
+    { id: "calf-straight", n: "Подъёмы на носки · прямые колени", reps: "12–15", tip: "Поднимай пятки за 1–2 секунды, опускай за 3. Начни на двух ногах. Когда весь объём даётся уверенно, переходи на одну ногу с опорой и выполняй обе стороны." },
+    { id: "calf-bent", n: "Подъёмы на носки · согнутые колени", reps: "12–15", tip: "Держись за перекладину, слегка согни колени и сохраняй этот угол. Поднимай и медленно опускай пятки на обеих ногах. Работает нижняя часть икры." },
+    { id: "toe-raise", n: "Подъёмы носков · передняя поверхность голени", reps: "15–20", tip: "С опорой на перекладину оставь пятки на земле и подними переднюю часть стоп. Медленно верни носки вниз, сохраняя равновесие." },
+    { id: "half-squat", n: "Неглубокий присед у опоры", reps: "8–12", tip: "Стопы устойчиво на земле, колени направлены по линии носков. Опускайся 3 секунды, задержись на 2 секунды и встань. Глубина комфортная, корпус под контролем." },
+    { id: "hamstring-curl", n: "Сгибание голени стоя", reps: "10–12 на ногу", tip: "Держись за перекладину, колени рядом. Плавно подтяни пятку назад к ягодице, задержись на 2 секунды и опусти. Таз неподвижен." },
+    { id: "hip-abduction", n: "Отведение ноги в сторону", reps: "10–12 на ногу", tip: "Держись за опору и уведи прямую ногу немного в сторону. Носок направлен вперёд, таз ровный, корпус не наклоняется. Верни ногу медленно." },
+    { id: "single-balance", n: "Баланс на одной ноге", reps: "30 с на ногу", hold: 30, tip: "Глаза открыты, опорное колено чуть согнуто, таз ровный. Перекладина рядом для страховки. Один подход включает обе ноги, таймер запускай для каждой стороны." }
+  ];
+  const PREP_EX = [
+    { id: "ankle-rock", n: "Голеностоп · колено вперёд", group: "Подвижность", fixed: 1, reps: "8 на ногу", tip: "Держись за перекладину. Медленно подай колено вперёд по линии второго пальца, сохраняя пятку на земле. Амплитуда комфортная." },
+    { id: "hip-abduction", n: "Тазобедренный сустав · отведение ноги", group: "Подвижность", fixed: 1, reps: "8–10 на ногу", tip: "С опорой уведи ногу в сторону и верни. Таз ровный, корпус неподвижен, движение плавное." },
+    { id: "hamstring-curl", n: "Колено · активное сгибание", group: "Подвижность", fixed: 1, reps: "8–10 на ногу", tip: "Держась за перекладину, медленно подтяни пятку к ягодице и опусти. Колени рядом. Выбирай комфортную амплитуду." },
+    { id: "quad-hold", n: "Колено · удержание у опоры", group: "Контроль колена", fixed: 1, reps: "20 с", hold: 20, tip: "Возьмись за перекладину и слегка согни оба колена. Удерживай удобный неглубокий присед. При усилении боли уменьши угол или прекрати упражнение." },
+    { id: "half-squat", n: "Присед · контроль колена", group: "Контроль колена", reps: "8–10", tip: "С опорой медленно присядь в небольшой комфортной амплитуде и встань. Колено следует направлению стопы. Опускание около 3 секунд.", loaded: { load: "2,5 кг → две по 2,5 кг", tip: "Держи лёгкую гирю перед грудью. Начни с 2,5 кг, увеличивай только один параметр за раз. Опускайся 3 секунды в освоенной амплитуде, сохраняя направление коленей по стопам." } },
+    { id: "split-squat", n: "Сплит-присед · устойчивость колена", group: "Опора на одну ногу", reps: "6–8 на ногу", tip: "Стой в разножке, обе стопы на земле. Держись за перекладину и плавно опускай таз на небольшую глубину. Переднее колено движется по линии стопы.", loaded: { load: "Свой вес → две по 2,5 кг", tip: "Начни с освоенной разножки и собственного веса. Добавляй лёгкие гири при устойчивом тазе и колене, без нарастания боли. Задняя стопа остаётся на земле." } },
+    { id: "single-squat", n: "Присед на одной ноге у опоры", group: "Опора на одну ногу", reps: "6 на ногу", tip: "Держись за перекладину, свободной ногой слегка помогай равновесию. Согни опорное колено на небольшую комфортную глубину и выпрямись. Таз остаётся ровным.", loaded: { load: "Свой вес", tip: "С опорой медленно выполни неглубокий присед на одной ноге. Сохраняй ровный таз и колено над стопой. Сначала улучшай контроль и амплитуду, затем объём." } },
+    { id: "hip-hinge", n: "Тазобедренный сустав · наклон и тяга", group: "Задняя цепь", reps: "8–10", tip: "Стопы устойчиво на земле, колени чуть согнуты. Уведи таз назад, сохраняя спину нейтральной, затем выпрямись за счёт ягодиц.", loaded: { load: "Две по 2,5 кг → гиря 16 кг", tip: "Держи гири близко к ногам и отводи таз назад. К 16 кг переходи только при уже освоенной технике тяги, запасе повторений и стабильной реакции на меньший вес. Это отдельное увеличение нагрузки." } },
+    { id: "calf-straight", n: "Подъёмы на носки · прямые колени", group: "Стопа и голеностоп", reps: "10–12", tip: "Держись за опору и поднимай обе пятки за 1–2 секунды, опускай за 3. Сохраняй устойчивую опору передней частью стопы.", loaded: { load: "Две ноги → одна → 2,5 кг", tip: "Переходи на одну ногу с опорой, выполняя обе стороны. Лёгкую гирю добавляй после уверенных повторений и стабильной реакции на следующий день. Опускание медленное." } },
+    { id: "calf-bent", n: "Подъёмы на носки · согнутые колени", group: "Стопа и голеностоп", reps: "10–12", tip: "Слегка согни колени и сохраняй этот угол. С опорой плавно поднимай и опускай обе пятки. Выбирай комфортный угол для колена.", loaded: { load: "Свой вес → 2,5–5 кг", tip: "Сохраняй небольшой освоенный угол в коленях. Добавляй лёгкий вес постепенно, удерживая равновесие. Каждую пятку опускай плавно и подконтрольно." } },
+    { id: "toe-raise", n: "Подъёмы носков · передняя поверхность голени", group: "Стопа и голеностоп", reps: "12–15", tip: "Держись за перекладину, пятки оставь на земле. Поднимай переднюю часть стоп и медленно опускай. Сохраняй равновесие." },
+    { id: "single-balance", n: "Баланс · устойчивость стопы и таза", group: "Координация", fixed: 1, reps: "30 с на ногу", hold: 30, tip: "Глаза открыты, опорное колено слегка согнуто, таз ровный. Перекладина рядом. Один подход включает обе стороны.", loaded: { reps: "6 касаний на ногу", hold: 0, load: "Свой вес", tip: "Стоя на одной ноге у опоры, свободной стопой поочерёдно коснись земли впереди, сбоку и сзади. Два круга на каждую сторону. Сохраняй устойчивость опорного колена и таза." } }
+  ];
+  const PREP_START_IDS = ["ankle-rock", "hip-abduction", "quad-hold", "half-squat", "hip-hinge", "calf-straight", "calf-bent", "single-balance"];
+  const PREP_STAGE_NAMES = ["Возврат к нагрузке", "Сила и устойчивость с весом"];
+  function prepExercises(record) {
+    if (record.version === 1) return PREP_LEGACY_EX;
+    return PREP_EX.filter(exercise => record.stage === 1 || PREP_START_IDS.includes(exercise.id))
+      .map(exercise => ({ ...exercise, ...(record.stage === 1 ? exercise.loaded : {}) }));
+  }
+  let prepDate = today0();
+  function normalizeRunPrep() {
+    const p = state.runPrep && typeof state.runPrep === "object" && !Array.isArray(state.runPrep) ? state.runPrep : {};
+    state.runPrep = {
+      ...p,
+      days: Array.isArray(p.days) ? [...new Set(p.days.filter(d => Number.isInteger(d) && d >= 0 && d < 7))].sort() : [1, 4],
+      sets: [1, 2].includes(p.sets) ? p.sets : 1,
+      stage: p.stage === 1 ? 1 : 0,
+      entries: p.entries && typeof p.entries === "object" && !Array.isArray(p.entries) ? p.entries : {}
+    };
+  }
+  normalizeRunPrep();
+  function prepRecord(date, create = false) {
+    const exists = Object.prototype.hasOwnProperty.call(state.runPrep.entries, date);
+    const stored = state.runPrep.entries[date] || {};
+    const record = {
+      version: exists ? (stored.version === 2 ? 2 : 1) : 2,
+      stage: exists ? (stored.stage === 1 ? 1 : 0) : state.runPrep.stage,
+      sets: [1, 2].includes(stored.sets) ? stored.sets : state.runPrep.sets,
+      checks: stored.checks && typeof stored.checks === "object" ? stored.checks : {},
+      notes: stored.notes && typeof stored.notes === "object" ? stored.notes : {},
+      pain: stored.pain && typeof stored.pain === "object" ? stored.pain : {},
+      flare: stored.flare === true
+    };
+    if (create) state.runPrep.entries[date] = record;
+    return record;
+  }
+  const prepSets = (exercise, record) => exercise.fixed || record.sets;
+  function prepProgress(record) {
+    const exercises = prepExercises(record);
+    const total = exercises.reduce((sum, exercise) => sum + prepSets(exercise, record), 0);
+    const done = exercises.reduce((sum, exercise) => sum + Array.from({ length: prepSets(exercise, record) }, (_, i) => !!(record.checks[exercise.id] || [])[i]).filter(Boolean).length, 0);
+    return { done, total, complete: done === total };
+  }
+  function prepFeedback(record) {
+    if (record.flare) return "При новом отёке, хромоте или нестабильности прекрати провоцирующую нагрузку и обратись к врачу.";
+    const { before, peak, after, next } = record.pain;
+    const known = value => Number.isFinite(value) && value >= 0 && value <= 10;
+    if ((known(peak) && peak > 4) || (known(before) && ((known(after) && after > before) || (known(next) && next > before)))) {
+      return "Нагрузка вызвала усиление симптомов. Уменьши амплитуду, число повторений или вес. При сохраняющемся ухудшении обратись к специалисту.";
+    }
+    if (![before, peak, after, next].every(known)) return "Запиши реакцию колена до занятия, на пике нагрузки, через 45 минут и следующим утром. По этим данным оценивай переносимость.";
+    if (peak >= 4) return "Сохрани текущий уровень и проверь реакцию на следующее занятие. Вес и объём пока оставь на этом уровне.";
+    return "Реакция по введённым оценкам стабильная. После нескольких таких занятий можно постепенно менять один параметр нагрузки, сохраняя контроль движений.";
+  }
+  function prepTodayCard(date) {
+    const day = iso(date), record = prepRecord(day), progress = prepProgress(record);
+    if (!state.runPrep.days.includes((date.getDay() + 6) % 7) && !state.runPrep.entries[day]) return "";
+    return `<div class="tcard"><div class="label">Подготовка к бегу · отдельный комплекс</div><h3>Ноги, стопа и голеностоп</h3>
+      <div class="d-desc">${progress.complete ? "Выполнено" : `${progress.done} из ${progress.total} подходов`} · ${record.stage === 1 ? "расширенный комплекс" : "возврат к нагрузке"}</div>
+      <button class="btn" type="button" data-prep-open="${day}">Открыть комплекс</button></div>`;
+  }
+  function renderPrep() {
+    const settingsOpen = !!$("view-prep").querySelector("details[data-prep-settings]")?.open;
+    const day = iso(prepDate), record = prepRecord(day), progress = prepProgress(record);
+    const monday = addDays(prepDate, -(prepDate.getDay() + 6) % 7);
+    const dates = Array.from({ length: 7 }, (_, i) => iso(addDays(monday, i)));
+    const completed = dates.filter(date => state.runPrep.entries[date] && prepProgress(prepRecord(date)).complete).length;
+    const scheduled = state.runPrep.days.includes((prepDate.getDay() + 6) % 7);
+    const history = Object.keys(state.runPrep.entries).filter(validDate).sort().reverse().slice(0, 12);
+    $("view-prep").innerHTML = `<div class="tcard">
+      <h2>Суставы · подготовка к бегу</h2>
+      <div class="d-desc">Подвижность, контроль колена, устойчивость голеностопа и таза, постепенное освоение веса. Начни с 5 минут ходьбы. Сохраняй запас 2–3 повторения и отдыхай 60–90 секунд между силовыми подходами.</div>
+      <div class="note">Во время упражнения ориентируйся на слабую боль, до 3/10. При 4/10 уменьши нагрузку и проверь восстановление. При нарастании боли или изменении походки прекрати провоцирующее движение. После занятия и следующим утром симптомы должны вернуться к исходному уровню.</div>
+      <details data-prep-settings ${settingsOpen ? "open" : ""}><summary>Расписание и объём</summary>
+        <p class="hint">По умолчанию — вторник и пятница. Меняй дни с учётом бега и восстановления, оставляя около 48 часов между полными комплексами. Силовую часть выполняй после лёгкого бега или отдельно. Учитывай уже выполненные упражнения на ноги за день.</p>
+        <div class="prep-days" role="group" aria-label="Дни подготовки ног">${PREP_DAYS.map((name, i) => `<label><input type="checkbox" data-prep-day="${i}" ${state.runPrep.days.includes(i) ? "checked" : ""}>${name}</label>`).join("")}</div>
+        <label class="field"><span class="label">Этап новых занятий</span><select id="prepStage"><option value="0" ${state.runPrep.stage === 0 ? "selected" : ""}>Возврат к нагрузке · 8 упражнений</option><option value="1" ${state.runPrep.stage === 1 ? "selected" : ""}>Сила и устойчивость · 12 упражнений</option></select></label>
+        <label class="field"><span class="label">Подходы в новых занятиях</span><select id="prepVolume"><option value="1" ${state.runPrep.sets === 1 ? "selected" : ""}>1 · вводный объём</option><option value="2" ${state.runPrep.sets === 2 ? "selected" : ""}>2 · основной объём</option></select></label>
+        <p class="hint">Начни с первого этапа и одного подхода. К весу переходи после нескольких занятий с устойчивой техникой и восстановлением симптомов к исходному уровню. Увеличивай один параметр за раз — повторы, амплитуду, подходы или вес. Начатые занятия сохраняют свой этап и объём.</p>
+      </details>
+      <div class="d-desc" aria-live="polite">На неделе ${fmtDay(monday)} – ${fmtDay(addDays(monday, 6))} выполнено ${completed} · цель ${state.runPrep.days.length}</div>
+    </div>
+    <div class="tcard">
+      <div class="prep-controls">
+        <button class="ghost" data-prep-nav="-7" aria-label="Предыдущая неделя подготовки">‹ Неделя</button>
+        <label class="field"><span class="label">Дата комплекса</span><input type="date" id="prepDate" value="${day}"></label>
+        <button class="ghost" data-prep-nav="7" aria-label="Следующая неделя подготовки">Неделя ›</button>
+        <button class="ghost" data-prep-today>Сегодня</button>
+      </div>
+      <div class="prep-week">${dates.map((date, i) => `<button class="ghost" data-prep-date="${date}" aria-label="${PREP_DAYS[i]}, ${fmtDay(parseISO(date))}" aria-pressed="${date === day}">${PREP_DAYS[i]}${state.runPrep.entries[date] && prepProgress(prepRecord(date)).complete ? " ✓" : ""}</button>`).join("")}</div>
+      <div class="d-desc">${scheduled ? "По расписанию" : "Дополнительное занятие"} · ${progress.done} из ${progress.total} подходов${progress.complete ? " · выполнено" : ""}</div>
+      <div class="label">${record.version === 1 ? "Ранее начатый комплекс" : PREP_STAGE_NAMES[record.stage]}</div>
+      <div class="ex-list">${prepExercises(record).map(exercise => {
+        const n = prepSets(exercise, record), checks = record.checks[exercise.id] || [];
+        return `<div class="ex${Array.from({ length: n }, (_, i) => !!checks[i]).every(Boolean) ? " complete" : ""}">
+          ${exercise.group ? `<div class="label">${exercise.group}</div>` : ""}<div class="ex-name">${exercise.n}</div><div class="ex-meta">${n} × ${exercise.reps} · ${exercise.load || "свой вес"}</div>
+          <div class="ex-tip">${exercise.tip}</div>
+          <div class="sets">${Array.from({ length: n }, (_, i) => `<button class="set" data-prep-set="${exercise.id}|${i}" aria-pressed="${!!checks[i]}" aria-label="${exercise.n}, подход ${i + 1}">${i + 1}</button>`).join("")}
+          ${exercise.hold ? `<button class="ghost" data-prep-timer="${exercise.hold}">⏱ ${exercise.hold} с</button>` : ""}
+          <input class="ex-res" data-prep-note="${exercise.id}" aria-label="Результат упражнения ${exercise.n}" maxlength="80" placeholder="Повторы, вариант, ощущения" value="${esc(record.notes[exercise.id] || "")}"></div>
+        </div>`;
+      }).join("")}</div>
+      <button class="btn" data-prep-complete>${progress.complete ? "Снять отметки комплекса" : "Отметить весь комплекс выполненным"}</button>
+    </div>
+    <div class="tcard"><h3>Реакция колена</h3>
+      <p class="hint">Оцени боль от 0 до 10. Утреннюю оценку внеси позже, открыв дату этого занятия.</p>
+      <div class="log-form">${[["before", "До занятия"], ["peak", "На пике нагрузки"], ["after", "Через 45 минут"], ["next", "Следующим утром"]].map(([key, label]) => `<label class="field"><span class="label">${label}</span><input type="number" inputmode="numeric" min="0" max="10" step="1" data-prep-pain="${key}" aria-label="Боль ${label.toLowerCase()}" value="${Number.isFinite(record.pain[key]) ? record.pain[key] : ""}" placeholder="0–10"></label>`).join("")}</div>
+      <label class="prep-days"><input type="checkbox" data-prep-flare ${record.flare ? "checked" : ""}>Новый отёк, хромота или нестабильность</label>
+      <p class="hint" id="prepFeedback" aria-live="polite">${prepFeedback(record)}</p>
+    </div>
+    <div class="tcard"><h3>Последние занятия</h3><div class="prep-history">${history.length ? history.map(date => { const p = prepProgress(prepRecord(date)); return `<button class="ghost" data-prep-date="${date}">${fmtDay(parseISO(date))} ${parseISO(date).getFullYear()} · ${p.complete ? "✓ выполнено" : `${p.done}/${p.total}`}</button>`; }).join("") : '<div class="hint">Здесь появятся твои занятия и отметки подходов.</div>'}</div></div>
+    <details class="card"><summary>Источники и применение</summary><p class="hint">Комплекс адаптирован для уличной площадки с перекладиной, гирей 16 кг и двумя по 2,5 кг. Начальная доза и ориентир до 3/10 выбраны консервативно. При сохраняющейся боли подбери нагрузку со спортивным врачом или реабилитологом с учётом заключения МРТ. На скользкой поверхности перенеси занятие. Во время восстановления соблюдай назначенные ограничения.</p>
+      <p><a href="https://www.orthoinfo.org/bodypart/foot-ankle/foot-and-ankle-conditioning-program/" target="_blank" rel="noopener">AAOS · стопа и голеностоп</a></p>
+      <p><a href="https://www.orthoinfo.org/bodypart/kneelower-leg/knee-conditioning-program/" target="_blank" rel="noopener">AAOS · мышцы вокруг колена</a></p>
+      <p><a href="https://elht.nhs.uk/application/files/3117/3824/6751/Ankle_Pain_PDF.pdf" target="_blank" rel="noopener">NHS · прямые и согнутые колени в подъёмах пяток</a></p>
+      <p><a href="https://www.hss.edu/health-library/move-better/strength-training-for-runners" target="_blank" rel="noopener">HSS · прогрессия нагрузки у бегунов</a></p>
+      <p><a href="https://dynamichealth.nhs.uk/help-and-advice/knee-pain/patellofemoral-knee-pain/" target="_blank" rel="noopener">NHS · контроль реакции на упражнения</a></p>
+    </details>`;
+  }
+  $("view-prep").addEventListener("change", event => {
+    const input = event.target;
+    if (input.id === "prepDate") {
+      if (validDate(input.value)) prepDate = parseISO(input.value);
+      input.blur(); renderPrep(); return;
+    }
+    if (input.id === "prepVolume") {
+      state.runPrep.sets = +input.value === 1 ? 1 : 2;
+      save(); renderPrep(); return;
+    }
+    if (input.id === "prepStage") {
+      state.runPrep.stage = +input.value === 1 ? 1 : 0;
+      save(); renderPrep(); return;
+    }
+    const pain = input.closest("[data-prep-pain]");
+    if (pain && ["before", "peak", "after", "next"].includes(pain.dataset.prepPain)) {
+      const record = prepRecord(iso(prepDate), true), key = pain.dataset.prepPain;
+      const value = Number(pain.value);
+      if (pain.value.trim() === "") delete record.pain[key];
+      else if (Number.isInteger(value) && value >= 0 && value <= 10) record.pain[key] = value;
+      else { pain.value = record.pain[key] ?? ""; return; }
+      save(); $("prepFeedback").textContent = prepFeedback(record); return;
+    }
+    const flare = input.closest("[data-prep-flare]");
+    if (flare) {
+      const record = prepRecord(iso(prepDate), true); record.flare = flare.checked;
+      save(); $("prepFeedback").textContent = prepFeedback(record); return;
+    }
+    const weekday = input.closest("[data-prep-day]");
+    if (weekday) {
+      const d = +weekday.dataset.prepDay;
+      state.runPrep.days = weekday.checked ? [...new Set([...state.runPrep.days, d])].sort() : state.runPrep.days.filter(value => value !== d);
+      save(); renderPrep(); renderToday(); return;
+    }
+    const note = input.closest("[data-prep-note]");
+    if (note && prepExercises(prepRecord(iso(prepDate))).some(exercise => exercise.id === note.dataset.prepNote)) {
+      prepRecord(iso(prepDate), true).notes[note.dataset.prepNote] = note.value.trim().slice(0, 80);
+      save();
+    }
+  });
+  $("view-prep").addEventListener("click", event => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    const { prepDate: date, prepNav, prepSet, prepTimer } = button.dataset;
+    if (date && validDate(date)) { prepDate = parseISO(date); renderPrep(); return; }
+    if (prepNav) { prepDate = addDays(prepDate, +prepNav); renderPrep(); return; }
+    if (button.hasAttribute("data-prep-today")) { prepDate = today0(); renderPrep(); return; }
+    if (prepTimer) { ensureAudio(); startTimer(+prepTimer, "Подготовка к бегу · удержание"); return; }
+    const day = iso(prepDate);
+    if (prepSet) {
+      const [id, index] = prepSet.split("|"), exercise = prepExercises(prepRecord(day)).find(item => item.id === id);
+      if (!exercise) return;
+      const record = prepRecord(day, true), i = +index;
+      if (!Number.isInteger(i) || i < 0 || i >= prepSets(exercise, record)) return;
+      const checks = Array.isArray(record.checks[id]) ? record.checks[id].slice() : [];
+      checks[i] = !checks[i]; record.checks[id] = checks;
+      save(); renderPrep(); renderToday(); return;
+    }
+    if (button.hasAttribute("data-prep-complete")) {
+      const record = prepRecord(day, true), complete = prepProgress(record).complete;
+      prepExercises(record).forEach(exercise => { record.checks[exercise.id] = Array(prepSets(exercise, record)).fill(!complete); });
+      save(); renderPrep(); renderToday();
+    }
+  });
+
   // ---- Рендер ----
   function todayIdx() {
     return calendarDay(today0());
@@ -1039,7 +1258,7 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
       </div>
       <div class="today-sub">${sub}</div>
       ${brkHtml()}
-      <div class="tcards">${cards}</div>`;
+      <div class="tcards">${cards}${prepTodayCard(viewDate)}</div>`;
   }
   function toggleSet(btn) {
     const [key, i, k] = btn.dataset.set.split("|"), id = key + ":" + i;
@@ -1682,7 +1901,7 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
     }
   });
 
-  function render() { renderSettings(); renderHeader(); renderWeeks(); renderToday(); renderLog(); }
+  function render() { renderSettings(); renderHeader(); renderWeeks(); renderToday(); renderLog(); renderPrep(); }
 
   // ---- События ----
   $("view-today").addEventListener("change", e => {
@@ -1713,6 +1932,8 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
   });
   document.addEventListener("click", e => {
     if (!e.target.closest("#weeks, #view-today")) return;
+    const prepOpen = e.target.closest("[data-prep-open]");
+    if (prepOpen) { prepDate = parseISO(prepOpen.dataset.prepOpen); renderPrep(); showView("prep"); return; }
     const cb = e.target.closest("[data-coach]");
     if (cb) { startCoach(cb.dataset.coach); return; }
     const inf = e.target.closest("[data-info]");
@@ -1808,15 +2029,15 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
   });
 
   function showView(v) {
-    ["today","plan","log"].forEach(n => { $("view-"+n).hidden = n !== v; $("tab-"+n).setAttribute("aria-selected", n === v); });
+    ["today","plan","log","prep"].forEach(n => { $("view-"+n).hidden = n !== v; $("tab-"+n).setAttribute("aria-selected", n === v); });
     try { history.replaceState(null, "", "#" + v); } catch (e) {}
-    const cur = v === "plan" && document.querySelector("details.week.current");
+    const cur = v === "prep" ? $("view-prep") : v === "plan" && document.querySelector("details.week.current");
     if (cur) cur.scrollIntoView({ block: "start" }); else window.scrollTo(0, 0);
   }
   document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => showView(t.dataset.view)));
 
   render();
-  showView(["#plan", "#log"].includes(location.hash) ? location.hash.slice(1) : "today");
+  showView(["#plan", "#log", "#prep"].includes(location.hash) ? location.hash.slice(1) : "today");
 
   // ---- Резервная копия ----
   $("bkSave").addEventListener("click", async () => {
@@ -1844,6 +2065,7 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
       const d = JSON.parse(await f.text());
       if (!d || typeof d !== "object" || !Array.isArray(d.log) || typeof d.done !== "object") throw new Error();
       state = Object.assign({ race: "2027-03-07", goal: "4:15:00", done: {}, log: [], sets: {}, breaks: [] }, d);
+      normalizeRunPrep();
       normalizeRecovery();
       save(); render();
       st.textContent = `Восстановлено: ${state.log.length} пробежек в журнале.`;
