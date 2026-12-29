@@ -258,6 +258,16 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
   .wk-side { grid-column: 2; text-align: left }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+
+.motion{margin:8px 0;color:var(--ink);font:500 15px/1.45 var(--f-body)}
+.motion summary{color:var(--accent);cursor:pointer;font-weight:800;padding:11px 0;list-style:none}
+.motion summary::-webkit-details-marker{display:none}
+.motion-stage{background:#f5ede0;border-radius:16px;text-align:center;padding:6px;color:#473422}
+.motion-stage svg{display:block;width:100%;height:204px}
+.motion-controls{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.motion-controls button{flex:auto;min-height:44px}
+.motion input[type=range]{width:100%;margin:0;accent-color:var(--accent);height:32px}
+.motion p{margin:6px 0}.motion b{color:var(--accent)}
 </style>
 </head>
 <body>
@@ -815,6 +825,129 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
   const exFor = s => (s.exercises || EX[s.ex]).map((e, i) => ({ e, i })).filter(x => !(s.brk && x.e.legs));
 
   // ---- Независимая подготовка ног к бегу ----
+  const motionSteps = {
+    "ankle-rock":["Встань в короткую разножку лицом к опоре. Передняя стопа целиком на земле.","Плавно подай переднее колено к перекладине по линии второго пальца. Вернись и поменяй ноги.","Если пятка отрывается или стопа заваливается внутрь, сократи движение."],
+    "hip-abduction":["Встань боком к опоре. Перенеси вес на ближнюю ногу, расслабь её колено.","Отведи дальнюю ногу в сторону на небольшое расстояние. Медленно верни её, затем смени сторону.","Носок смотрит вперёд. Плечи и таз остаются на одном уровне с обеих сторон."],
+    "hamstring-curl":["Возьмись за опору. Встань прямо, бёдра рядом.","Плавно подними пятку назад к ягодице. Сделай паузу и медленно опусти стопу. Повтори другой ногой.","Колено смотрит вниз. Не уводи бедро вперёд и не прогибай поясницу."],
+    "quad-hold":["Стопы на ширине таза, руками слегка держись за перекладину.","Отведи таз чуть назад, слегка согни колени и замри. Дыши ровно. По окончании плавно встань.","Пятки прижаты. В ролике удержание сокращено, для занятия включи таймер на 20 с."],
+    "half-squat":["Стопы примерно на ширине плеч. Сохраняй опору на пятку и основания большого пальца и мизинца.","За три секунды отведи таз назад и немного вниз. Плавно встань, отталкиваясь обеими стопами.","Колени следуют за носками. Остановись до того, как начнут отрываться пятки или округляться спина."],
+    "split-squat":["Поставь одну ногу впереди, другую сзади. Оставь между стопами ширину таза. Для начала возьмись за опору.","Сгибай оба колена, опуская таз вертикально на небольшую глубину. Поднимись без шага. Смени ноги.","Держи переднюю пятку и носок задней ноги на земле. Не заваливай переднее колено внутрь."],
+    "single-squat":["Возьмись за устойчивую опору. Перенеси вес на одну стопу, другую чуть приподними.","Слегка отведи таз назад и согни опорную ногу. Медленно выпрямись. Повтори на другой стороне.","Таз ровный, колено над стопой. Уменьши глубину, если теряешь равновесие."],
+    "hip-hinge":["Стопы на ширине таза. Слегка согни колени и сохрани этот угол.","Тянись тазом назад, наклоняя корпус от тазобедренных суставов. Верни таз вперёд и встань прямо.","Голова продолжает линию спины. Если используешь гири, веди их близко к ногам."],
+    "calf-straight":["Держись за опору, стопы параллельны. Колени прямые, без переразгибания.","За одну-две секунды подними пятки. За три секунды верни их на землю.","Сохраняй контакт основания большого пальца с землёй. Не перекатывайся на внешние края стоп."],
+    "calf-bent":["Возьмись за перекладину и слегка согни оба колена. Зафиксируй этот угол.","Плавно подними обе пятки, оставаясь на передней части стоп. Медленно опусти их.","Следи за коленями. Если они выпрямляются при подъёме, уменьши высоту."],
+    "toe-raise":["Встань прямо, держись за перекладину. Перенеси часть веса на пятки.","Подними переднюю часть обеих стоп вместе с пальцами. Задержись и плавно опусти.","Пятки неподвижны. Не раскачивай корпус и не поджимай пальцы."],
+    "single-balance":["Встань рядом с опорой. Смотри в одну точку перед собой.","Перенеси вес на одну ногу, чуть согни колено. Приподними вторую стопу и удерживай таз ровно. Смени сторону.","При необходимости касайся опоры рукой. В ролике удержание сокращено. Таймер запускай отдельно для каждой ноги."],
+    "touch":["Встань у опоры на одну слегка согнутую ногу. Свободную стопу держи рядом над землёй.","Коснись носком земли впереди, сбоку, затем сзади. После каждого касания возвращай стопу к центру.","Вес остаётся на опорной ноге. Сократи расстояние, если таз разворачивается. Сделай два круга и смени ногу."]
+  };
+  function motionCard(ex) {
+    const id = ex.id === "single-balance" && !ex.hold ? "touch" : ex.id;
+    const steps = motionSteps[id];
+    if (!steps) return "";
+    return `<details class="motion" data-move="${id}"><summary>▶ Техника · анимация</summary>
+      <div class="motion-stage"><svg viewBox="0 0 220 204" aria-hidden="true"></svg><strong></strong></div>
+      <small>Показ без отягощения · жёлтым отмечена точка контроля</small><div class="motion-controls"><button class="ghost" type="button" data-play>Пауза</button><button type="button" class="ghost" data-slow aria-pressed="false">Замедлить</button></div>
+      <input type="range" min="0" max="1000" value="0" aria-label="Кадр упражнения">
+      ${steps.map((s,i)=>`<p><b>${["Старт","Движение","Контроль"][i]}</b> ${s}</p>`).join("")}
+    </details>`;
+  }
+  function drawMotion(id,t) {
+    const touch=id==="touch", front=touch||id==="hip-abduction"||id==="single-balance";
+    const hold=id==="quad-hold"||id==="single-balance";
+    const part=touch?Math.min(2,Math.floor(t*3)):0;
+    const u=touch?t*3-part:t, a=hold ? 0.23:id==="half-squat" ? 0.55:id==="calf-straight" ? 0.34:.44, b=hold ? 0.77:a+.11;
+    const f=(1-Math.cos(Math.PI*Math.min(1,u/a,(1-u)/(1-b))))/2;
+    const phase=touch?["Вперёд","В сторону","Назад"][part]:u<a?"Движение":u<b?(hold?"Удержание":"Пауза"):"Возврат";
+    let out="";
+    function line(points,w,c){out+='<polyline fill="none" stroke="'+c+'" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+w+'" points="'+points.join(" ")+'"/>'}
+    function dot(p,r,c){out+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+r+'" fill="'+c+'"/>'}
+    const ink="#27374a",far="#738395",skin="#bc714a",red="#c33529",gold="#ffcd57",rail="#897764";
+    const add=(p,x,y)=>[p[0]+x,p[1]+y];
+    function joint(p,q,len,dir=1){
+      const x=q[0]-p[0],y=q[1]-p[1],d=Math.hypot(x,y)||1,k=dir*Math.sqrt(Math.max(0,len*len-d*d/4))/d;
+      return [(p[0]+q[0])/2+y*k,(p[1]+q[1])/2-x*k];
+    }
+    const split=id==="split-squat",rock=id==="ankle-rock",curl=id==="hamstring-curl",one=id==="single-squat",hinge=id==="hip-hinge",bent=id==="calf-bent",calf=bent||id==="calf-straight",toe=id==="toe-raise";
+    const squat=one||id==="half-squat"||id==="quad-hold";
+    const lift=calf?11*f:0;
+    let foot=[110+5*lift/11,182-lift],hip=add(foot,0,-80),angle=0;
+    if(bent)hip=add(foot,-5,-75);
+    if(squat){hip=add(foot,-15*f,-80+(one?8:id==="quad-hold"?9:15)*f);angle=.32*f}
+    if(split||rock){foot=[134,182];hip=rock?[104+21*f,110+7*f]:[105,109+16*f];angle=.12}
+    if(hinge){hip=[106-24*f,103+10*f];angle=.92*f}
+    const shoulder=add(hip,48*Math.sin(angle),-48*Math.cos(angle));
+    const head=add(shoulder,21*Math.sin(angle),-21*Math.cos(angle));
+    const bar=front?56:155;
+    line([[30,191],[190,191]],2,"#d1bfa5");
+    if(!hinge){line([[bar,191],[bar,70]],5,rail);line([[bar-8,70],[bar+8,70]],6,rail)}
+    function leg(h,k,p,end,c,marker){
+      line([h,k],16,c);line([k,p],11,c);line([p,end],8,c);
+      line([add(p,0,4),add(end,0,4)],2,"#fffaf3");
+      if(marker)dot(marker,4,gold);
+    }
+    if(front){
+      const h1=add(hip,-10,0),h2=add(hip,10,0);
+      const x=touch?[17,32,12][part]*f:id==="hip-abduction"?33*f:8*f;
+      const y=touch?-10+[10,10,3][part]*f:id==="hip-abduction"?Math.sqrt(6400-x*x)-80:-16*f;
+      const p=[120+x,182+y],k=add(h2,x*.55,40+y*.4);
+      leg(h1,[100,142],[100,182],[96,186],far);
+      leg(h2,k,p,add(p,4,4),ink,p);
+      line([h1,h2],17,ink);
+      if(touch){dot([96,187],3,gold);line([[177,117],[177,159]],1,rail);line([[157,138],[199,138]],1,rail);dot([177,138],4,ink);dot([[177,117],[199,138],[177,159]][part],5,red)}
+    }else{
+      let back=split||rock?[80,172]:one?[85,165]:add(foot,-5,0);
+      let knee=joint(hip,foot,40);
+      if(hinge)knee=[111,142];
+      const end=p=>add(p,16-5*lift/11,4+lift-12*(toe?f:0));
+      leg(hip,hinge?add(knee,-5,0):joint(hip,back,40),back,split||rock?[95,186]:end(back),far);
+      if(curl){foot=add(knee,-40*Math.sin(1.43*f),40*Math.cos(1.43*f))}
+      leg(hip,knee,foot,curl?add(foot,10,12*f+4):end(foot),ink,hinge?hip:toe?end(foot):calf||curl?foot:knee);
+    }
+    line([hip,shoulder],front?30:24,red);
+    line([shoulder,head],10,skin);dot(head,12,skin);
+    if(!front) dot(add(head,10,2),3,skin);
+    line([add(head,-7,-3),add(head,-5,-8),add(head,6,-8)],8,ink);
+    line([add(head,-10,-5),add(head,front?10:15,-5)],3,ink);
+    function arm(s,hand,dir){const elbow=joint(s,hand,27,dir);line([s,elbow,hand],8,skin);line([s,add(s,(elbow[0]-s[0])*.48,(elbow[1]-s[1])*.48)],12,"#e45438");dot(hand,5,skin)}
+    if(front){arm(add(shoulder,-14,0),[bar,70],1);arm(add(shoulder,14,0),add(shoulder,52,16),-1)}
+    else arm(shoulder,hinge?add(shoulder,-2,53):[bar,70],-1);
+    return [out,phase];
+  }
+  let currentMotion=null;
+  function stopMotion(){
+    if(currentMotion){currentMotion.open=false;currentMotion=null}
+  }
+  $("view-prep").addEventListener("toggle",e=>{
+    const box=e.target;
+    if(!box.open){if(currentMotion===box)currentMotion=null;return}
+    if(!box.dataset.move||box===currentMotion)return;
+    stopMotion(); currentMotion=box;
+    const find=s=>box.querySelector(s),play=find("[data-play]"),slow=find("[data-slow]"),range=find("input"),id=box.dataset.move;
+    let paused=matchMedia("(prefers-reduced-motion: reduce)").matches, speed=1, t=0,last=0;
+    function frame(){
+      const [svg,label]=drawMotion(id,t);
+      find("svg").innerHTML=svg;find("strong").textContent=label;
+      range.value=Math.round(t*1000);
+      play.textContent=paused?"Смотреть":"Пауза";
+    }
+    function run(now){
+      if(currentMotion!==box||!box.open||!box.isConnected||paused)return;
+      if(last&&now-last<32){raf=requestAnimationFrame(run);return}
+      if(last)t=(t+Math.min(100,now-last)*speed/(id==="touch"?9000:5500))%1;
+      last=now;frame();raf=requestAnimationFrame(run);
+    }
+    let raf=0;
+    function sync(){
+      cancelAnimationFrame(raf);last=0;frame();if(!paused)raf=requestAnimationFrame(run);
+    }
+    play.onclick=()=>{paused=!paused;sync()};
+    slow.onclick=()=>{speed=speed===1 ? 0.5:1;slow.setAttribute("aria-pressed",speed===.5);slow.textContent=speed===1?"Замедлить":"Обычная скорость"};
+    range.oninput=()=>{paused=true;t=+range.value/1000;sync()};
+    sync();
+  },true);
+
+
+
   const PREP_DAYS = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
   const PREP_LEGACY_EX = [
     { id: "ankle-rock", n: "Голеностоп · колено вперёд", fixed: 1, reps: "8–10 на ногу", tip: "Держись за перекладину. Плавно подай колено вперёд по линии стопы, пятка остаётся на земле. Двигайся в комфортной амплитуде." },
@@ -900,6 +1033,7 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
       <button class="btn" type="button" data-prep-open="${day}">Открыть комплекс</button></div>`;
   }
   function renderPrep() {
+    stopMotion();
     const settingsOpen = !!$("view-prep").querySelector("details[data-prep-settings]")?.open;
     const day = iso(prepDate), record = prepRecord(day), progress = prepProgress(record);
     const monday = addDays(prepDate, -(prepDate.getDay() + 6) % 7);
@@ -935,6 +1069,7 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
         return `<div class="ex${Array.from({ length: n }, (_, i) => !!checks[i]).every(Boolean) ? " complete" : ""}">
           ${exercise.group ? `<div class="label">${exercise.group}</div>` : ""}<div class="ex-name">${exercise.n}</div><div class="ex-meta">${n} × ${exercise.reps} · ${exercise.load || "свой вес"}</div>
           <div class="ex-tip">${exercise.tip}</div>
+          ${motionCard(exercise)}
           <div class="sets">${Array.from({ length: n }, (_, i) => `<button class="set" data-prep-set="${exercise.id}|${i}" aria-pressed="${!!checks[i]}" aria-label="${exercise.n}, подход ${i + 1}">${i + 1}</button>`).join("")}
           ${exercise.hold ? `<button class="ghost" data-prep-timer="${exercise.hold}">⏱ ${exercise.hold} с</button>` : ""}
           <input class="ex-res" data-prep-note="${exercise.id}" aria-label="Результат упражнения ${exercise.n}" maxlength="80" placeholder="Повторы, вариант, ощущения" value="${esc(record.notes[exercise.id] || "")}"></div>
@@ -2029,6 +2164,7 @@ button.ex-name:focus-visible { outline: 2px solid var(--accent); outline-offset:
   });
 
   function showView(v) {
+    if(v!=="prep")stopMotion();
     ["today","plan","log","prep"].forEach(n => { $("view-"+n).hidden = n !== v; $("tab-"+n).setAttribute("aria-selected", n === v); });
     try { history.replaceState(null, "", "#" + v); } catch (e) {}
     const cur = v === "prep" ? $("view-prep") : v === "plan" && document.querySelector("details.week.current");
